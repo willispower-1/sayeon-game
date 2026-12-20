@@ -594,3 +594,7 @@ dialog.threadNotes{margin:auto;width:min(38em,78vw);max-height:80dvh;box-sizing:
 .threadNotes article{max-height:54dvh;overflow:auto;overscroll-behavior:contain;padding-right:.6em}
 .threadNotes b{display:block;color:#853c35;font-size:.85em}
 .threadNotes footer{text-align:right;font-family:serif}
+
+/* Scene lettering and spoken dialogue */
+#app.chapter,#app.chapter button,#app.chapter dialog,#app.chapter .wood span,#app.chapter .rig span,dialog.threadNotes,.threadNotes header button,.threadNotes footer{font-family:GyunTitle,serif;font-weight:700}
+#app.chapter :is(.rpg p,#speech,.saying.spoken p),#app.chapter button:is([data-action=talkChoice],[data-action=answer],[data-action=clue]),.threadNotes .transcript{font-family:Pretendard,sans-serif;font-weight:500}

@@ -132,7 +132,7 @@ function openNotes(tip){
  d.className='threadNotes';
  d.setAttribute('aria-label',tip?'선배 뜨개인의 팁':'대화 기록 보기');
  const index=state.locked?state.step-2:0;
- d.innerHTML='<header>'+(tip?'선배 뜨개인의 팁':'대화 기록 보기')+btn('dismiss','닫기')+'</header><article>'+
+ d.innerHTML='<header>'+(tip?'선배 뜨개인의 팁':'대화 기록 보기')+btn('dismiss','닫기')+'</header><article class="'+(tip?'letter':'transcript')+'">'+
  (tip?'<p>가게를 맡은 당신에게,</p><p>'+(index&&['answer','knot','knitting','reply'].includes(state.phase)?listeningTips[index-1]:advice[index])+'</p><p>말이 금방 떠오르지 않으면 차 한 모금 마실 만큼 기다려도 좋아요.</p><footer>먼저 이 자리에 앉았던 선배가</footer>':
  state.history.map(row=>'<p><b>'+row.who+'</b>'+esc(row.line)+'</p>').join(''))+'</article>';
  document.body.append(d);
@@ -166,7 +166,7 @@ function pages(s){
    c.setTransform(2,-.36,skew,2,x*2,y*2);
    c.fillStyle='#573329';c.strokeStyle='#9c573e99';c.lineWidth=.8
   }
-  function ink(t,x,y,size,w){c.font='500 '+size+'px Pretendard, sans-serif';c.fillText(t,x,y,w)}
+  function ink(t,x,y,size,w,spoken=false){c.font=spoken?'500 '+size+'px Pretendard, sans-serif':'700 '+size+'px GyunTitle, serif';c.fillText(t,x,y,w)}
   function rule(y,w){c.beginPath();c.moveTo(0,y);c.lineTo(w,y);c.stroke()}
   page(184,report?197:184,.32);
   if(portrait.naturalWidth){
@@ -188,7 +188,7 @@ function pages(s){
   c.textAlign='center';ink(right[0],90,0,19,177);rule(12,180);
   right.slice(1).forEach(([quote,note],i)=>{
    const y=28+i*34;
-   c.fillStyle='#402a25';c.textAlign='left';ink(quote,1,y,12.5,178);
+   c.fillStyle='#402a25';c.textAlign='left';ink(quote,1,y,12.5,178,true);
    c.strokeStyle='#241e1ad9';c.lineWidth=.8;
    c.beginPath();c.ellipse(118,y+12,53,9,-.025,0,Math.PI*2.09);c.stroke();
    c.fillStyle='#181511';c.font='16px Memo, Pretendard';c.textAlign='center';c.fillText(note,118,y+16,97)
@@ -300,7 +300,7 @@ function board(head){
  app.innerHTML=head+'<aside class="noteTabs">'+btn('history','대화 기록 보기')+btn('tip','선배 뜨개인의 팁')+'</aside><aside class="plans '+(state.locked?'fixedPlan':'')+'">'+(!state.locked&&state.page?arrow(-1):'')+plans+(!state.locked&&state.page<PATTERNS.length-3?arrow(1):'')+(state.locked?'<strong>'+part+'　'+n+'/'+pattern().slots+(forms[pattern().type]?'단':'코')+'</strong><progress max="'+pattern().slots+'" value="'+n+'"></progress>':'')+'</aside><section class="bench">'+
  '<div class="scissorRest"><img src="assets/props/scissors.webp" alt=""></div><div class="woolbox">'+wool(state.yarn)+'</div><div class="spare">'+prop(1)+Array.from({length:Math.min(state.scraps,4)},(_,j)=>'<i class="savedYarn" style="background-image:url(assets/props/yarn-'+['loose','cream','loose','cream'][j]+'.webp)"></i>').join('')+'<span>자투리 '+state.scraps+'</span></div>'+
  '<div class="readout"><span>실마리 '+(state.step-2)+' / 6</span><span>실 엉킴 '+state.tangles+'회</span><span>가위 사용 '+(4-state.scissors)+'/4회</span></div>'+
- (work&&info?chartView(info)+'<canvas id="rowFabric" width="320" height="200"></canvas>':'')+'<div class="saying '+state.phase+' ">'+copy+'</div><canvas id="piece" width="320" height="240"></canvas><div class="needles"><i></i><i></i></div><canvas id="fiber"></canvas></section><div class="finish">'+prompt+'</div>';
+ (work&&info?chartView(info)+'<canvas id="rowFabric" width="320" height="200"></canvas>':'')+'<div class="saying '+state.phase+(state.locked&&state.phase!=='gray'?' spoken':'')+'">'+copy+'</div><canvas id="piece" width="320" height="240"></canvas><div class="needles"><i></i><i></i></div><canvas id="fiber"></canvas></section><div class="finish">'+prompt+'</div>';
  document.querySelectorAll('.plan canvas').forEach(c=>{const p=PATTERNS[Number(c.parentElement.dataset.i)];drawPattern(c,p.type,Array.from({length:p.slots},(_,j)=>j%6),true)});
  if(state.phase==='search')$('.woolbox i').style.transform='rotate('+(-state.turns)+'turn) scale('+Math.max(.58,1-state.turns*.059)+')';
  if(n)drawPattern($('#piece'),pattern().type,state.stitches,false);if(work&&info){$('.bench').classList.add('hasChart');fabric(info)}
