@@ -33,7 +33,7 @@ for(let p=0;p<7;p++){
  for(let i=0;i<6;i++){
   press('clue',run('STORY[state.step].clue'));
   if(i===0){press('answer',2);check('state.phase','knot');press('cut');check('state.scraps',1)}
-  press('answer',run("STORY[state.step].choices.findIndex(c=>c[2]==='good')"));for(let j=0;j<6&&run('state.phase')==='knitting';j++)press(p>=5?'row':'stitch');check('state.phase','reply');press('more')
+  press('answer',run("STORY[state.step].choices.findIndex(c=>c[2]==='good')"));check('state.phase','reply');check('state.stitches.length===target()',true);assert.doesNotMatch(app.innerHTML,/data-action="(stitch|row)"/);press('more')
  }
  check('state.screen','book');check('sum()+state.stitches.length',29);press('work');check('state.stitches.length===pattern().slots',true);
  press('gift');check('state.screen','thanks');

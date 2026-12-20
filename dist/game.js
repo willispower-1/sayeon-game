@@ -254,7 +254,7 @@ function board(head){
  else copy='<p>'+(state.phase==='gray'?'다른 구절에 실마리가 있는 것 같다.':state.reply)+'</p><small>가위로 실을 정리하고 다시 들어 보세요.</small>'+btn('cut',state.scissors?'✂ '+(state.phase==='gray'?'회색 실 자르기':'엉킨 실 잘라내기'):'오늘 작업 마치기');
  const plans=PATTERNS.map((p,i)=>state.locked&&state.pattern!==i||!state.locked&&(i<state.page||i>=state.page+3)?'':'<button class="plan" data-action="plan" data-i="'+i+'" '+(state.locked?'disabled':'')+'><canvas width="128" height="96"></canvas><span>'+p.name+'<small>'+(forms[p.type]?'24단 · 실 5뭉치':slot(p.slots))+'</small></span></button>').join('');
  const arrow=(d)=>btn('page','<svg width="32" height="15" viewBox="0 0 16 8" aria-label="'+(d<0?'이전':'다음')+' 도안"><path fill="#ffd391" d="M0 0h4v2h2v2h4V2h2V0h4v2h-2v2h-2v2h-2v2H6V6H4V4H2V2H0Z"/></svg>',d,'turnPage');
- const prompt=work&&info?btn('stitch',info.op+' · 한 코')+btn('row','한 단 이어 뜨기'):work?btn('stitch','한 코 뜨기　'+(n+1)+' / '+target()):ready?btn('more',state.step===8?'작품 완성 · 수첩 펼치기':'계속 듣기'):'';
+ const prompt=ready?btn('more',state.step===8?'작품 완성 · 수첩 펼치기':'계속 듣기'):'';
  app.innerHTML=head+'<aside class="plans '+(state.locked?'fixedPlan':'')+'">'+(!state.locked&&state.page?arrow(-1):'')+plans+(!state.locked&&state.page<PATTERNS.length-3?arrow(1):'')+(state.locked?'<strong>'+part+'　'+n+'/'+pattern().slots+(forms[pattern().type]?'단':'코')+'</strong><progress max="'+pattern().slots+'" value="'+n+'"></progress>':'')+'</aside><section class="bench">'+
  '<div class="scissorRest"><img src="assets/props/scissors.webp" alt=""></div><div class="woolbox">'+wool(state.yarn)+'</div><div class="spare">'+prop(1)+Array.from({length:Math.min(state.scraps,4)},(_,j)=>'<i class="savedYarn" style="background-image:url(assets/props/yarn-'+['loose','cream','loose','cream'][j]+'.webp)"></i>').join('')+'<span>자투리 '+state.scraps+'</span></div>'+
  '<div class="readout"><span>실마리 '+(state.step-2)+' / 6</span><span>가위　'+[0,1,2,3].map(i=>i<state.scissors?'✂':'·').join(' ')+'</span></div>'+
@@ -391,24 +391,30 @@ function unwind(kind,done){
  $('.saying').classList.add('vanish');
  animate(1750,t=>thread(kind,t),done)
 }
-function knit(row=false){
- if(state.phase!=='knitting'||state.stitches.length>=target())return;
+function knit(){
+ if(state.screen!=='board'||state.phase!=='knitting')return;
  if(!state.stock[state.active])state.active=state.stock.findIndex(Boolean);
- const chosen=state.active;
- const info=rowInfo();const needles=$('.needles');needles.classList.add('loop');if(info){needles.classList.add('tech'+['겉뜨기','늘려뜨기','줄임뜨기','코막음'].indexOf(info.op));if(row&&needles.style)needles.style.setProperty('--period','430ms')}
- animate(row?430:1040,t=>thread('knitting',1,0,t),()=>{
-  lib.cue('stitch');state.turns+=.042;
+ const chosen=state.active,info=rowInfo(),needles=$('.needles');
+ const duration=info?240:750;
+ needles.style.setProperty('--period',duration+'ms');
+ needles.classList.add('loop');
+ if(info)needles.classList.add('tech'+['겉뜨기','늘려뜨기','줄임뜨기','코막음'].indexOf(info.op));
+ animate(duration,t=>thread('knitting',1,0,t),()=>{
+  state.turns+=.042;
+  if(!info||state.col===0||(!reduced&&state.col%2===0))lib.cue('stitch');
   if(info&&++state.col<info.width){
-   if(row){knitRowStep();return}
-   render();return
-  }
-  function knitRowStep(){
-   needles.classList.remove('loop');void needles.offsetWidth;
-   fabric(info);state.busy=true;later(48,()=>{state.busy=false;knit(true)})
+   needles.classList.remove('loop','tech0','tech1','tech2','tech3');
+   void needles.offsetWidth;
+   fabric(info);
+   const label=$('.stitchMap small');
+   if(label)label.textContent=rowInfo().op+'　'+(state.col+1)+' / '+info.width+'코';
+   later(reduced?0:24,knit);
+   return
   }
   state.col=0;state.stock[chosen]--;state.stitches.push(chosen);
   if(state.stitches.length>=target())state.phase='reply';
-  render()
+  render();
+  if(state.phase==='knitting')later(reduced?0:info?140:65,knit)
  })
 }
 function nextDay(){
@@ -446,7 +452,8 @@ function act(a,i){
   state.reply=b.choices[i][1];
   if(b.choices[i][2]!=='bad'||i===3){
    state.stock[state.active]+=5-state.scars;
-   state.phase=state.stitches.length<target()?'knitting':'reply';render()
+   state.phase=state.stitches.length<target()?'knitting':'reply';render();
+   if(state.phase==='knitting')later(290,knit)
   }else{state.phase='knot';$('.saying').classList.add('vanish');animate(750,t=>thread('knot',.7+.3*t),render)}break;
  case 'cut':{
   if(!state.scissors){settle(false);break}
@@ -461,7 +468,7 @@ function act(a,i){
  }
  case 'more':state.turns+=.38;state.scars=0;if(++state.step===9)go('book');else resetThread();break;
  case 'work':go('work');break;
- case 'stitch':knit();break;case 'row':knit(true);break;
+
  case 'gift':if(state.stitches.length===pattern().slots)settle(true);break;
  case 'bye':go('leave');break;
  case 'sweep':sweep();break;case 'dust':clearSpot(i,false);break;case 'gather':clearSpot(i,true);break
