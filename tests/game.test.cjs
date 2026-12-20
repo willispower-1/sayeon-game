@@ -19,8 +19,8 @@ check('STORY.filter(b=>b.clue!==undefined).length',6);
 check('STORY.every(b=>b.choices.some(c=>c[0].includes("침묵")))',true);
 function open(){
  press('start');press('sound');check('sound',false);press('sound');check('sound',true);check('state.screen','arrival');press('skip');press('flip');
- check('state.screen','tea');assert.match(app.innerHTML,/\?\?세/);
- press('drink',1);check('state.drink','루이보스차');
+ check('state.screen','tea');assert.match(app.innerHTML,/첫 번째 손님/);
+ press('drink',1);assert.match(app.innerHTML,/첫 번째 손님/);check('state.drink','루이보스차');
  for(let i=0;i<3;i++){press('talkChoice');press('talkNext')}
  check('state.screen','report');assert.match(app.innerHTML,/49세/);
  assert.doesNotMatch(app.innerHTML,/음료|루이보스차|노란 목도리/);press('box');press('yarn',4);check('state.phase','search');

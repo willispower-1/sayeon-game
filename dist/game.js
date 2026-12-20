@@ -22,7 +22,7 @@ let state=fresh(),sound=load('sayeon-audio',true),frame=0,epoch=0,roadAbort;
 const sum=()=>state.stock.reduce((a,b)=>a+b,0),pattern=()=>PATTERNS[state.pattern];
 const time=()=>({inside:'05:30',entry:'10:00',tea:'10:03',talk:'10:15',report:'10:40',box:'11:00',work:'16:45',book:'16:40',gift:'17:00',thanks:'17:10',leave:'17:15',clean:'18:40',lock:'19:00',night:'22:30'}[state.screen]||'11:'+String((state.step-3)*9+5).padStart(2,'0'));
 function banner(){
- return '<header class="hud"><span>☂　'+time()+'</span><b>'+state.day+'일차</b>'+btn('profile',state.identified?'한으뜸　49세':'손님　?? · ??세')+meter(state.score)+btn('sound',sound?'♫ 켜짐':'♫ 꺼짐')+'</header>'
+ return '<header class="hud"><span>☂　'+time()+'</span><b>'+state.day+'일차</b>'+btn('profile','첫 번째 손님')+meter(state.score)+btn('sound',sound?'♫ 켜짐':'♫ 꺼짐')+'</header>'
 }
 function later(ms,fn){const ticket=epoch;setTimeout(()=>{if(epoch===ticket)fn()},reduced?Math.min(150,ms):ms)}
 function go(screen){state.screen=screen;render()}
@@ -32,7 +32,7 @@ function stage(scene){
  host.classList.toggle('admitting',state.screen==='entry');
  lib.paintScene({scene:scene||'off'});
  lib.soundEnabled(sound,false);lib.music(state.screen,state.outcome);
- lib.rainAtDoor(['arrival','return','entry','lock'].includes(state.screen))
+ lib.rainAtDoor(state.screen)
 }
 function render(){
  renderScene();
@@ -45,7 +45,7 @@ function renderScene(){
  stage(({title:'title',inside:'open',entry:'open',tea:'parlor',talk:'parlor',report:'sample',box:'desk',board:'knit',work:'knit',book:'sample',gift:'parlor',thanks:'parlor',leave:'parlor',clean:'parlor',lock:'open',night:'sample',failure:'parlor'})[s]);
  if(s==='title'){
   const resume=load('sayeon-next',null);
-  app.innerHTML='<main class="start"><h1>사연 있음,</h1>'+btn('start','새 이야기')+(resume?btn('resume',resume.day+'일차 이어하기'):'')+btn('settings','설정 · 작품 수첩')+'</main>';return
+  app.innerHTML='<main class="start"><h1>사연<span>(絲緣)</span> 있음,</h1>'+btn('start','새 이야기')+(resume?btn('resume',resume.day+'일차 이어하기'):'')+btn('settings','설정 · 작품 수첩')+'</main>';return
  }
  if(s==='arrival'||s==='return'){road(s==='return');return}
  const head=banner();
@@ -95,6 +95,12 @@ function foreground(){
  if(!art?.cloneNode||$('#deskFront'))return;
  const front=art.cloneNode(true);
  front.id='deskFront';
+ const yarn=front.querySelector('img[src$="yarn-red.webp"]');
+ if(yarn){
+  const intact=yarn.cloneNode(true);
+  intact.classList.add('tableYarn');app.appendChild(intact);
+  yarn.remove()
+ }
  front.querySelectorAll('canvas,#characters').forEach(el=>el.remove());
  front.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));
  app.appendChild(front)
@@ -110,7 +116,7 @@ function profile(){
 function pages(s){
  const night=false,report=s==='report';
  const left=report?['한으뜸   ·   49세']:['한으뜸   ·   49세',['완성 작품',pattern().name]];
- const right=report?['첫 만남','비가 그치길 기다리다 가게에 들어오셨다.','실을 보다가 딸의 입학식 사진을 꺼내 보여 주셨다.','딸이 기숙사로 떠난 뒤에도 저녁이면 쌀을 세 컵씩 씻는다고 하셨다.']:
+ const right=report?['첫 만남','비가 그치길 기다리다 가게에 들어오셨다.','실을 보시더니 딸의 입학식 사진을 꺼내 보여 주셨다.','딸이 기숙사로 떠난 뒤에도 저녁이면 쌀을 세 컵씩 씻는다고 하셨다.']:
  ['으뜸 씨의 말',['“영 재미가 없어요.”','흥미가 줄었나?'],['“낮에 또 자요.”','잠이 많아짐?'],['“또 먹고 싶어요.”','식욕이 늘었나?'],['“팔다리가 무거워요.”','몸이 무거움?'],['“날 싫어하나 싶으면…”','거절이 두려움?'],['“마음이 가벼워졌어요.”','좋은 소식에 웃음?']];
  app.innerHTML='<canvas class="journal" width="1920" height="1080" role="img" aria-label="'+esc([...left,...right].join(' '))+'"></canvas><nav class="page-actions">'+(night?btn('tomorrow','다음 날 출근')+btn('home','처음으로'):report?btn('box','실 상자 열기'):btn('work','뜨개판으로 돌아가기'))+'</nav>';
  const canvas=$('.journal');
@@ -124,41 +130,31 @@ function pages(s){
   }
   function ink(t,x,y,size,w){c.font='500 '+size+'px Pretendard, sans-serif';c.fillText(t,x,y,w)}
   function rule(y,w){c.beginPath();c.moveTo(0,y);c.lineTo(w,y);c.stroke()}
-  page(184,184,.32);
+  page(184,report?197:184,.32);
   if(portrait.naturalWidth){
    const revealed=night&&state.outcome==='gift';
-   c.drawImage(portrait,revealed?1024:0,revealed?512:0,512,512,42,-9,148,148)
+   c.drawImage(portrait,revealed?1024:0,revealed?512:0,512,512,report?30:42,-9,report?170:148,report?170:148)
+  }
+  if(report){
+   c.textAlign='center';ink(left[0],115,190,19,220);c.textAlign='left';
+   page(542,151,.48);c.textAlign='center';ink('첫 만남',90,0,19,172);c.textAlign='left';rule(12,180);
+   const lines=['비가 그치길 기다리다','가게에 들어오셨다.','','실을 보시더니 딸의','입학식 사진을 꺼내','보여 주셨다.','','딸이 기숙사로 떠난 뒤에도','저녁이면 쌀을 세 컵씩','씻는다고 하셨다.'];
+   let y=35;for(const line of lines){if(line)ink(line,2,y,15,178);y+=line?21:10}
+   return
   }
   c.textAlign='center';ink(left[0],115,156,18,226);c.textAlign='left';
   rule(169,228);
   left.slice(1).forEach(([k,v],i)=>{const y=169+i*28;c.fillStyle='#a757341c';c.fillRect(0,y,75,28);c.fillStyle='#553129';ink(k,7,y+19,13,64);ink(v,84,y+19,14,139);rule(y+28,228)});
   c.strokeRect(0,169,228,28*(left.length-1));
-  page(536,138,.47);
-  ink(right[0],2,0,17,186);rule(10,187);
-  if(!report){
-   right.slice(1).forEach(([quote,note],i)=>{
-    const y=20+i*35;
-    c.fillStyle='#302b28';ink(quote,1,y+7,12.5,176);
-    c.strokeStyle='#29241edb';c.lineWidth=.84;
-    c.beginPath();c.ellipse(121,y+18,54,10,-.038,0,Math.PI*2.08);c.stroke();
-    c.fillStyle='#161514';c.font='17px Memo, Pretendard';c.textAlign='center';c.fillText(note,121,y+23,97);c.textAlign='left'
-   });return
-  }
-  for(let size=15;size>=9;size-=.25){
-   c.font='500 '+size+'px Pretendard, sans-serif';
-   let rows=[],y=29;
-   for(const line of right.slice(1)){
-    let row='';
-    for(const word of line.split(' ')){
-     if(row&&c.measureText(row+' '+word).width>182){rows.push([row,y]);y+=size*1.34;row=''}
-     row+=(row?' ':'')+word
-    }
-    rows.push([row,y]);y+=size*1.34+5
-   }
-   if(y>246&&size>9)continue;
-   for(const [row,baseline] of rows)ink(row,2,baseline,size,183);
-   break
-  }
+  page(542,151,.47);
+  c.textAlign='center';ink(right[0],90,0,19,177);rule(12,180);
+  right.slice(1).forEach(([quote,note],i)=>{
+   const y=28+i*34;
+   c.fillStyle='#402a25';c.textAlign='left';ink(quote,1,y,12.5,178);
+   c.strokeStyle='#241e1ad9';c.lineWidth=.8;
+   c.beginPath();c.ellipse(118,y+12,53,9,-.025,0,Math.PI*2.09);c.stroke();
+   c.fillStyle='#181511';c.font='16px Memo, Pretendard';c.textAlign='center';c.fillText(note,118,y+16,97)
+  });
  }
  portrait.onload=draw;draw();document.fonts.load('17px Memo').then(draw);document.fonts.ready.then(draw)
 }
@@ -170,7 +166,10 @@ function meter(score){
  return '<span class="reputation" aria-label="가게 평판 '+score+'점">가게 평판　'+Array.from({length:10},(_,j)=>'<i style="--level:'+Math.max(0,Math.min(100,(score-j*10)*10))+'%"></i>').join('')+'</span>'
 }
 function collection(){
- app.innerHTML=banner()+'<main class="caseBox"><div>'+Array.from({length:6},(_,i)=>'<span>'+wool(i)+'</span>').join('')+'</div>'+btn('yarn','뜨개판 펼치기')+'</main>'
+ // Fixed positions keep the pile stable when the viewport changes.
+ const pile=[[14,28,25,-23],[40,24,23,40],[67,28,27,78],[88,28,22,13],[29,55,27,52],[58,64,22,-5],[76,76,23,93],[14,73,26,44],[38,75,24,-70],[53,42,26,17],[89,63,20,125]];
+ const balls=pile.map(([x,y,size,angle],i)=>'<span style="left:'+x+'%;top:'+y+'%;width:'+size+'%;rotate:'+angle+'deg">'+wool(i%3)+'</span>').join('');
+ app.innerHTML=banner()+'<main class="caseBox"><div class="woolPile" aria-label="검은 실뭉치가 담긴 나무 상자">'+balls+'</div>'+btn('yarn','뜨개판 펼치기')+'</main>'
 }
 // A chart row consumes one length of yarn. Each cell is an individual stitch.
 const forms={
@@ -257,7 +256,7 @@ function board(head){
  const arrow=(d)=>btn('page','<svg width="32" height="15" viewBox="0 0 16 8" aria-label="'+(d<0?'이전':'다음')+' 도안"><path fill="#ffd391" d="M0 0h4v2h2v2h4V2h2V0h4v2h-2v2h-2v2h-2v2H6V6H4V4H2V2H0Z"/></svg>',d,'turnPage');
  const prompt=work&&info?btn('stitch',info.op+' · 한 코')+btn('row','한 단 이어 뜨기'):work?btn('stitch','한 코 뜨기　'+(n+1)+' / '+target()):ready?btn('more',state.step===8?'작품 완성 · 수첩 펼치기':'계속 듣기'):'';
  app.innerHTML=head+'<aside class="plans '+(state.locked?'fixedPlan':'')+'">'+(!state.locked&&state.page?arrow(-1):'')+plans+(!state.locked&&state.page<PATTERNS.length-3?arrow(1):'')+(state.locked?'<strong>'+part+'　'+n+'/'+pattern().slots+(forms[pattern().type]?'단':'코')+'</strong><progress max="'+pattern().slots+'" value="'+n+'"></progress>':'')+'</aside><section class="bench">'+
- '<div class="scissorRest"><img src="assets/props/scissors.webp" alt=""></div><div class="woolbox">'+wool(state.yarn)+'</div><div class="spare">'+prop(1)+Array.from({length:Math.min(state.scraps,4)},(_,j)=>'<i class="savedYarn" style="background-image:url(assets/props/yarn-'+['rose','cream','indigo','loose'][j]+'.webp)"></i>').join('')+'<span>자투리 '+state.scraps+'</span></div>'+
+ '<div class="scissorRest"><img src="assets/props/scissors.webp" alt=""></div><div class="woolbox">'+wool(state.yarn)+'</div><div class="spare">'+prop(1)+Array.from({length:Math.min(state.scraps,4)},(_,j)=>'<i class="savedYarn" style="background-image:url(assets/props/yarn-'+['loose','cream','loose','cream'][j]+'.webp)"></i>').join('')+'<span>자투리 '+state.scraps+'</span></div>'+
  '<div class="readout"><span>실마리 '+(state.step-2)+' / 6</span><span>가위　'+[0,1,2,3].map(i=>i<state.scissors?'✂':'·').join(' ')+'</span></div>'+
  (work&&info?chartView(info)+'<canvas id="rowFabric" width="320" height="200"></canvas>':'')+'<div class="saying '+state.phase+' ">'+copy+'</div><canvas id="piece" width="320" height="240"></canvas><div class="needles"><i></i><i></i></div><canvas id="fiber"></canvas></section><div class="finish">'+prompt+'</div>';
  document.querySelectorAll('.plan canvas').forEach(c=>{const p=PATTERNS[Number(c.parentElement.dataset.i)];drawPattern(c,p.type,Array.from({length:p.slots},(_,j)=>j%6),true)});
@@ -476,7 +475,7 @@ app.addEventListener('click',e=>{
 });
 
 function road(home){
-  app.innerHTML='<main class="dawn"><div><div class="dawn-label">5월 20일　오전 5시 15분　·　출근길</div><img hidden id="locals" src="neighbours.png" alt=""><img hidden id="walker" src="walker.png" alt=""><div class="road"><canvas width="960" height="660" id="street" aria-label="새벽 골목 오른쪽 끝의 絲緣(사연) 2층까지 걸어가세요"></canvas><div id="speech" role="status"></div></div><p id="route" aria-live="polite">방향키나 A · D로 걷거나 가고 싶은 곳을 눌러 주세요.</p><div class="walk-buttons"><button aria-label="왼쪽으로 걷기">◀</button><button id="enterShop">絲緣(사연) 2층까지 걷기 →</button><button aria-label="오른쪽으로 걷기">▶</button></div></div></main>';
+  app.innerHTML='<main class="dawn"><div><div class="dawn-label">5월 20일　오전 5시 15분　·　출근길</div><img hidden id="locals" src="neighbours.png" alt=""><img hidden id="walker" src="walker.png" alt=""><div class="road"><canvas width="960" height="660" id="street" aria-label="새벽 골목 오른쪽 끝의 사연 2층까지 걸어가세요"></canvas><div id="speech" role="status"></div></div><p id="route" aria-live="polite">방향키나 A · D로 걷거나 가고 싶은 곳을 눌러 주세요.</p><div class="walk-buttons"><button aria-label="왼쪽으로 걷기">◀</button><button id="enterShop">사연 2층까지 걷기 →</button><button aria-label="오른쪽으로 걷기">▶</button></div></div></main>';
  app.insertAdjacentHTML('beforeend',btn('skip','건너뛰기','','skip')+btn('sound',sound?'♫ 켜짐':'♫ 꺼짐','','roadSound'));
  $('.dawn-label').textContent=state.day+'일차　'+(home?'19:05　퇴근길':'05:15　출근길');
  const dir=home?-1:1,end=home?-142:597,street=$('#street'),c=street.getContext('2d'),speech=$('#speech'),enter=$('#enterShop');
@@ -511,7 +510,7 @@ function road(home){
    steps+=Math.abs(dx);
    if(steps>=21){steps-=21;lib.cue('step')}
   }else steps=0;
-  enter.textContent=Math.abs(x-end)<3?(home?'집에 들어가기':'문 열기'):home?'집까지 걷기':'絲緣 2층까지 걷기';
+  enter.textContent=Math.abs(x-end)<3?(home?'집에 들어가기':'문 열기'):home?'집까지 걷기':'사연 2층까지 걷기';
   cam=Math.max(-195,Math.min(395,x-(home?202:108)));
   const visible=Math.min(320,320*innerWidth/street.clientWidth),crop=Math.max(0,Math.min(320-visible,x-cam-visible*.43));
   street.parentElement.style.setProperty('--crop',-crop/3.2+'%');street.style.backgroundPositionX=(cam+195)*100/595+'%';

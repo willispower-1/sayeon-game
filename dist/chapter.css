@@ -561,3 +561,25 @@
 .chapter .receiver.pose3{animation:receiveGift 1.94s both}
 @keyframes receiveGift{0%{translate:4% 1%}72%{translate:0 0}100%{translate:1% -1%}}
 @media(max-aspect-ratio:1/1){.chapter .guest{left:0;bottom:9%}.chapter .present .passing{top:64%;width:24vw}.chapter .bench .needles{--arm:32vw}}
+
+.chapter.part-box .caseBox{width:min(74vw,107vh);margin:14vh auto 0}
+.chapter .caseBox .woolPile{position:relative;display:block;aspect-ratio:1.85;overflow:hidden;border:1.4vmin ridge #ad6336;border-radius:3vmin;box-shadow:0 1.6vmin 0 #44201c,0 3vmin 4vmin #1b0e19aa;padding:0}
+.woolPile:after{content:'';position:absolute;inset:0;box-shadow:inset 0 0 2vmin 1vmin #20101ac9;pointer-events:none}
+.chapter .caseBox .woolPile span{position:absolute;translate:-50% -50%;margin:0;filter:drop-shadow(.3vmin 1vmin .8vmin #100918e8)}
+.chapter .woolPile .skeinBall{height:auto;width:100%;margin:0;rotate:0deg;filter:grayscale(.9) sepia(.18) brightness(.29);box-shadow:inset -1.3vmin -1.8vmin 2vmin #170e1da8}
+.chapter .woolPile .ball1{background-image:url(assets/props/yarn-rose.webp);filter:grayscale(.92) brightness(.46)}
+.chapter .woolPile .ball2{background-image:url(assets/props/yarn-indigo.webp);filter:grayscale(.82) brightness(.5)}
+.chapter .caseBox>button{margin-top:4vh}
+@media(max-aspect-ratio:1/1){.chapter.part-box .caseBox{width:92vw;margin-top:25vh}.chapter .hud{padding-inline:1.5vw}.chapter .hud button{padding-inline:.3em}}
+
+@font-face{font-family:GyunTitle;src:url("assets/fonts/GyunMyeongjo-Bold.otf") format("opentype");font-weight:700;font-display:swap}
+.chapter .start h1,.chapter .start h1 span{font-family:GyunTitle,serif;font-weight:700}
+.chapter .start h1{white-space:nowrap;font-size:min(4.1vw,7.3vh);letter-spacing:-.02em}
+.chapter .start h1 span{font-size:.7em}
+.chapter .tableYarn{position:absolute;z-index:4;pointer-events:none}
+.chapter .basket i{background-image:url(assets/props/yarn-loose.webp);background-size:contain;background-repeat:no-repeat}
+.chapter .woolPile .ball1,.chapter .woolPile .ball2{background-image:url(assets/props/yarn-cream.webp);filter:grayscale(.97) brightness(.26)}
+.chapter .woolPile .ball2{background-image:url(assets/props/yarn-loose.webp);filter:grayscale(.96) brightness(.54)}
+@media(max-aspect-ratio:1/1){.chapter .start h1{font-size:8.3vw}}
+
+.chapter.part-title .start{top:9%}.chapter.part-title .start button{padding-block:.12em}.chapter.part-title .start h1{margin-bottom:.33em}

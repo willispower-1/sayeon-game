@@ -29,7 +29,7 @@ function soundEnabled(on,gesture=false){
    }
   }
   const source=context.createBufferSource();source.buffer=b;source.loop=true;source.connect(rain);source.start();
-  rainAtDoor(false)
+  rainAtDoor("title")
  }
  if(!context)return;
  if(on&&gesture)context.resume().catch(()=>{});
@@ -38,8 +38,13 @@ function soundEnabled(on,gesture=false){
  master.gain.setValueAtTime(on?.72:0,t);
  bgm.audio(context,master,on);
 }
-function rainAtDoor(outside){
- if(rain)rain.gain.setTargetAtTime(outside?1.05:.34,context.currentTime,outside?1.15:.5)
+function rainAtDoor(screen){
+ if(!rain)return;
+ const outdoors=screen==='arrival'||screen==='return';
+ const level=outdoors?.27:['inside','entry','lock'].includes(screen)?.075:0;
+ const t=context.currentTime;
+ rain.gain.cancelScheduledValues(t);
+ rain.gain.setTargetAtTime(level,t,outdoors?1.1:.18);
 }
 function tone(f,volume,decay,delay=0,attack=.004){
  const now=context.currentTime+delay,o=context.createOscillator(),e=context.createGain();
