@@ -45,7 +45,7 @@ function paintScene(next){
  view=next;
  if(next.scene==='off'){cancelAnimationFrame(frame);return}
  const scene=view.scene,room=scene==='title'||scene==='parlor';
- update(background,image('backgrounds',room?'room':scene==='open'?'door':scene==='desk'?'knit':scene,[0,0,W,H],'plate')+(scene==='open'?image('backgrounds','door-gap',artPositions['door-gap'],'door-gap'):''));
+ update(background,image('backgrounds',room?'room':scene==='open'?'door':scene==='desk'?'knit':scene,[0,0,W,H],'plate'));
  update(characters,scene==='open'?'<div class="door-moving">'+fixture('door-leaf',undefined,'door-leaf')+'</div>':'');
  update(props,room?['lamp','album','scissors','saucer','yarn-red','coaster',...(scene==='title'?['cup']:[])].map(n=>fixture(n)).join(''):'');
  redrawEffects()

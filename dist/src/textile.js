@@ -128,5 +128,63 @@ function paintBlanket(canvas, records, joined) {
   }
 }
 
-Object.assign(lib, {paintScarf, paintBlanket});
+function paintWorkpiece(canvas, pattern, stitches) {
+  if (!canvas) return;
+  const ctx=canvas.getContext('2d'), {width,height}=canvas;
+  ctx.clearRect(0,0,width,height);
+  const n=stitches.length, total=pattern.slots;
+  const coords=[];
+  if(pattern.type==='flower'||pattern.type==='brooch'){
+    for(let i=0;i<total;i++){
+      const a=-Math.PI/2+i/total*Math.PI*2;
+      coords.push([160+Math.cos(a)*61,116+Math.sin(a)*59,38,44]);
+    }
+  }else if(pattern.type==='bear'){
+    const places=[[112,40],[181,40],[127,63],[165,63],[132,89],[162,89],[91,111],[75,142],[207,111],[222,142],[131,116],[162,116],[130,139],[164,139],[132,160],[162,160],[120,185],[176,185],[138,59],[173,59]];
+    places.forEach(([x,y])=>coords.push([x,y,30,27]));
+  }else if(pattern.type==='pouch'){
+    for(let i=0;i<total;i++)coords.push([64+(i%7)*28,78+Math.floor(i/7)*34,27,34]);
+  }else{
+    for(let i=0;i<total;i++)coords.push([31+(i%13)*20,88+Math.floor(i/13)*34,20,34]);
+  }
+  // The faint chalk outline is the chosen pattern; only completed stitches become fabric.
+  ctx.strokeStyle='#70584a99';ctx.setLineDash([3,4]);ctx.lineWidth=2;
+  for(const [x,y,w,h] of coords){ctx.strokeRect(x,y,w,h)}
+  ctx.setLineDash([]);
+  coords.slice(0,n).forEach(([x,y,w,h],i)=>{
+    const palette=yarns[stitches[i]], size=6;
+    ctx.save();ctx.beginPath();
+    if(['flower','brooch','bear'].includes(pattern.type))ctx.ellipse(x+w/2,y+h/2,w/2,h/2,0,0,Math.PI*2);
+    else ctx.rect(x,y,w,h);
+    ctx.clip();
+    for(let yy=y;yy<y+h;yy+=size)for(let xx=x;xx<x+w;xx+=size)stitch(ctx,xx,yy,size,size,palette,((xx*7+yy*11+i*13)%13)-6);
+    ctx.restore();
+  });
+  if(n&&['flower','brooch'].includes(pattern.type)){
+    ctx.fillStyle='#dfbd8b';ctx.beginPath();ctx.arc(160,116,15,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#785742';for(const [dx,dy] of [[-5,-3],[4,-2],[0,5]])ctx.fillRect(160+dx,116+dy,3,3);
+  }
+  if(n&&pattern.type==='pouch'){
+    ctx.strokeStyle='#bd9b6d';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(72,78);ctx.lineTo(66,61);ctx.moveTo(250,78);ctx.lineTo(256,61);ctx.stroke();
+  }
+  // Stitches remain on the left needle, with a working strand leading into the fabric.
+  ctx.strokeStyle='#5b3d35';ctx.lineWidth=5;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(35,194);ctx.lineTo(285,174);ctx.stroke();
+  ctx.strokeStyle='#d8b27d';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(35,192);ctx.lineTo(285,172);ctx.stroke();
+  if(n){ctx.strokeStyle=yarns[stitches[n-1]].color;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(coords[n-1][0]+14,coords[n-1][1]+23);ctx.bezierCurveTo(180,205,225,195,286,172);ctx.stroke()}
+}
+
+function paintPatternChart(canvas, pattern, stitches){
+  if(!canvas)return;
+  const ctx=canvas.getContext('2d'), cols=pattern.type==='scarf'?13:pattern.type==='pouch'?7:5,rows=Math.ceil(pattern.slots/cols),cell=Math.min(24,Math.floor(125/cols),Math.floor(104/rows));
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  const left=(canvas.width-cols*cell)/2,top=15;
+  for(let i=0;i<pattern.slots;i++){
+    const x=left+(i%cols)*cell,y=top+Math.floor(i/cols)*cell;
+    ctx.fillStyle=i<stitches.length?yarns[stitches[i]].color:'#fff5df';ctx.fillRect(x+1,y+1,cell-2,cell-2);
+    ctx.strokeStyle='#785c55';ctx.lineWidth=1;ctx.strokeRect(x+.5,y+.5,cell-1,cell-1);
+    ctx.strokeStyle=i<stitches.length?'#58444a':'#af9685';ctx.beginPath();ctx.moveTo(x+3,y+3);ctx.lineTo(x+cell/2,y+cell-4);ctx.lineTo(x+cell-3,y+3);ctx.stroke();
+  }
+}
+
+Object.assign(lib, {paintScarf, paintBlanket,paintWorkpiece,paintPatternChart});
 })(window.Sayeon ||= {});

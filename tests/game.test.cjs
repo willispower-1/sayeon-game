@@ -25,10 +25,19 @@ function open(){
  check('state.screen','report');assert.match(app.innerHTML,/49세/);
  press('box');press('board');check('state.phase','search');
 }
+function clean(){
+ check('state.screen','clean');
+ for(let i=0;i<5;i++)press('dust',i);
+ check('state.dustCleared.length',5);
+ press('floorScrap',1);press('floorScrap',3);
+ check('state.floorScraps.length',2);
+ assert.match(app.innerHTML,/scrap-contents/);
+ press('finishClean');check('state.screen','lock');
+}
 open();
 for(const i of [0,1,3]){press('clue',i);check('state.phase','gray');press('cut')}
 check('state.screen','failure');check('state.income',0);check('state.score',60);
-press('bye');press('sweep');press('flip');press('skip');press('tomorrow');check('state.previous','failed');check('state.day',2);
+press('bye');clean();press('flip');press('skip');press('tomorrow');check('state.previous','failed');check('state.day',2);
 for(let p=0;p<5;p++){
  open();press('plan',p);
  for(let i=0;i<6;i++){
@@ -38,6 +47,6 @@ for(let p=0;p<5;p++){
  }
  check('state.screen','book');check('sum()',28);press('work');press('auto');check('state.stitches.length===pattern().slots',true);
  press('undo');press('stitch');check('state.stitches.length+sum()',28);press('gift');check('state.screen','thanks');
- press('bye');press('sweep');press('flip');check('state.screen','return');press('skip');check('state.screen','night');check('state.score',75);check('state.scraps',2)
+ press('bye');clean();press('flip');check('state.screen','return');press('skip');check('state.screen','night');check('state.score',75);check('state.scraps',3)
 }
 console.log('Han Eutteum: failure, next day, five gifts and night record passed');

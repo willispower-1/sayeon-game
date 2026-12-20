@@ -141,3 +141,132 @@
 @media(max-aspect-ratio:1/1){.chapter .book article+article{font-size:15px}.chapter .needles{height:22vw;bottom:11%}.chapter .needles i:not(.prop){bottom:65%}}
 
 #game.swing .door-gap{opacity:1} #game.admitting #stage,#game.admitting #art,#game.admitting #background{display:block;opacity:1;visibility:visible} #game.admitting #background{background:url(assets/backgrounds/door.webp) center/cover}
+
+/* The shop sign is one object with lettering on both faces. */
+.chapter .wood{perspective:700px;transform:rotate(-3deg) skewY(-1deg);transform-origin:50% 12%;height:7.8em;padding:0;filter:drop-shadow(1px 8px 5px #190f20a8);text-decoration:none!important}
+.chapter .wood::before{content:'';position:absolute;top:-2.2em;left:50%;height:2.3em;border-left:3px solid #a77650;transform:rotate(5deg)}
+.chapter .wood .sign-face{position:absolute;inset:0 0 1.9em;display:flex;align-items:center;justify-content:center;background:repeating-linear-gradient(2deg,#694334,#774936 0.28em,#5c352a .37em);border:5px ridge #a46c47;border-radius:5px;box-shadow:inset 0 0 0 2px #3f2524,0 5px 4px #1b1017;backface-visibility:hidden;color:#f6deae;font:700 1.4em 'Story Serif',serif;letter-spacing:.08em;text-shadow:1px 2px #432523;transform:perspective(500px) rotateY(-9deg) skewY(-2deg)}
+.chapter .wood .sign-back{transform:perspective(500px) rotateX(180deg) rotateY(-9deg) skewY(-2deg)}
+.chapter .wood small{position:absolute;top:calc(100% - 1.3em);left:0;width:100%;font-size:.58em;text-align:center;color:#f6dfb6}
+.chapter .wood.turn{animation:wholeSignFlip 1.1s ease-in-out both}
+.chapter .wood.turn small{visibility:visible}
+@keyframes wholeSignFlip{0%{transform:rotate(-3deg) skewY(-1deg) rotateX(0)}55%{transform:rotate(1deg) skewY(0) rotateX(92deg)}100%{transform:rotate(-3deg) skewY(-1deg) rotateX(180deg)}}
+
+/* One seated sprite at a time keeps the face and hands aligned. */
+.chapter .listening{animation:singleSip 9s steps(1,end) infinite}
+@keyframes singleSip{0%,39%,65%,100%{background-position:50% 0}40%,64%{background-position:100% 0}}
+.hesitate,.depart{background-image:url(assets/characters/walk-cycle.png);background-size:300% 100%;background-position:50% 0}
+.hesitate{animation:doorPause 1.3s ease-out both}
+@keyframes doorPause{from{opacity:0;translate:28% 0}to{opacity:1;translate:0 0}}
+.crossing .hesitate{animation:walkIn 2s ease-in-out both,walkFrames .54s steps(1,end) infinite}
+@keyframes walkIn{0%{left:65%;opacity:1;translate:0 0}20%{left:62%;translate:0 -1%}47%{left:52%;translate:0 0}73%{left:42%;translate:0 -1%}100%{left:34%;opacity:0;translate:0 0}}
+.chapter .rising{animation:standFromChair 1.4s ease-in-out both;transform-origin:52% 86%}
+.chapter .rising-group{position:absolute;inset:0;animation:standFromChair 1.4s ease-in-out both;transform-origin:52% 86%}
+.chapter .rising-group .passing{animation:none}
+@keyframes standFromChair{0%{transform:rotate(0) scale(1);opacity:1}25%{transform:rotate(7deg) translateY(1%);opacity:1}52%{transform:rotate(0) translateY(-5%) scale(1.04);opacity:1}77%{transform:translateY(-9%) scale(1.05);opacity:.7}100%{transform:translate(8%,-10%) scale(1.05);opacity:0}}
+.depart{transform:scaleX(-1);animation:walkOut 1.65s 1.12s ease-in-out both,walkFrames .54s 1.12s steps(1,end) infinite}
+.depart.revealed{background-image:url(assets/characters/walk-cycle-revealed.png)}
+@keyframes walkOut{0%{left:42%;opacity:0;translate:0 0}6%{opacity:1}27%{left:50%;translate:0 -1%}54%{left:61%;translate:0 0}78%{left:72%;translate:0 -1%;opacity:1}100%{left:79%;translate:0 0;opacity:0}}
+@keyframes walkFrames{0%,32%{background-position:0 0}33%,65%{background-position:50% 0}66%,100%{background-position:100% 0}}
+#game.swing .door-gap{display:none}
+
+.chapter .onlyBox{position:relative}
+.chapter .onlyBox::after{content:'';position:absolute;left:20%;top:42%;width:60%;height:27%;pointer-events:none;background:radial-gradient(ellipse 10% 20% at 14% 40%,#9589aa 70%,transparent 76%),radial-gradient(ellipse 11% 20% at 35% 55%,#b78b9e 70%,transparent 76%),radial-gradient(ellipse 11% 20% at 58% 38%,#d2b279 70%,transparent 76%),radial-gradient(ellipse 10% 20% at 78% 57%,#879db1 70%,transparent 76%);opacity:.8;mix-blend-mode:soft-light}
+.chapter .box-copy{background:#26182ab8;padding:.5em}
+.chapter.part-board .saying .speech-label{font-weight:700;color:#79444a;font-size:.87em;margin:.28em 0}
+.chapter.part-board .saying .owner-label{margin-top:.7em}
+.chapter.part-board .saying .guest-lines{display:grid;gap:.3em}
+.chapter.part-board .saying .word{display:block;width:100%;padding:.34em .65em;text-align:left;background:#fff9ec;border:1px solid #cda583;border-radius:.38em;white-space:normal;box-shadow:0 2px 2px #67483225;text-decoration:none}
+.chapter.part-board .saying .word:is(:hover,:focus-visible){background:#ffe1ae;border-color:#bd7550;translate:0 0}
+.chapter.part-board .saying s{display:block;padding:.3em .65em;color:#927b70}
+.chapter.part-work .saying{left:23%;width:54%;top:17%}
+.chapter .work-visual{display:flex;align-items:start;justify-content:center;gap:.5em;color:#4d3040;text-shadow:none}
+.chapter .live-knit{flex:1;min-width:0}.chapter .live-knit canvas{height:min(33vh,240px);max-width:100%;object-fit:contain}
+.chapter .live-chart{width:35%;background:#f8e8c8e8;border:2px solid #bd9871;padding:.45em;border-radius:.35em;box-shadow:2px 3px 5px #39253655;font-size:.76em}
+.chapter .live-chart b,.chapter .live-chart span{display:block}.chapter .live-chart canvas{width:100%;height:auto;image-rendering:pixelated}
+.chapter .live-chart span{font-size:.78em}
+.chapter .spare{left:79%;top:78%;width:16%;z-index:2}
+.chapter .spare .prop{position:relative;z-index:1}
+.chapter .spare .scrap-contents{position:absolute;z-index:2;left:29%;top:31%;width:44%;height:22%;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:2px;pointer-events:none}
+.scrap-contents i{display:block;width:22%;height:25%;border:3px solid var(--scrap-color);border-radius:50%;transform:rotate(var(--scrap-tilt));box-shadow:inset 1px 1px #2d183080,1px 1px #fff3}
+.chapter .spare>span{position:relative;z-index:3;display:block;margin-top:-.5em}
+.chapter .needles .prop{bottom:-21%}
+.chapter .needles i:not(.prop){z-index:2;transform-origin:85% 50%}
+.chapter .needles.loop .prop:first-child{animation:leftHandKnit .86s ease-in-out}
+.chapter .needles.loop .prop:nth-child(2){animation:rightHandKnit .86s ease-in-out}
+.chapter .needles.loop i:nth-child(3){animation:leftNeedleKnit .86s ease-in-out}
+.chapter .needles.loop i:nth-child(4){animation:rightNeedleKnit .86s ease-in-out}
+@keyframes leftHandKnit{0%,100%{translate:0 0}30%{translate:3% -1%}70%{translate:0 -2%}}
+@keyframes rightHandKnit{0%,100%{translate:0 0}30%{translate:-8% -3%}58%{translate:-15% -2%;rotate:7deg}75%{translate:-5% -1%}}
+@keyframes leftNeedleKnit{0%,100%{rotate:0}40%{rotate:-4deg}72%{rotate:2deg}}
+@keyframes rightNeedleKnit{0%,100%{rotate:0}30%{translate:-8% -2%;rotate:-12deg}55%{translate:-12% -1%;rotate:7deg}77%{translate:-4% 0;rotate:9deg}}
+.chapter .snipping{display:none}
+.chapter .record-row{display:grid;grid-template-columns:1fr 42%;gap:.45em;align-items:center;border-bottom:1px dashed #b79779;padding:.22em 0}
+.chapter .record-row p{margin:0}
+.chapter .record-row span{display:block;border:1px solid #b18777;background:#f9e9cb;padding:.2em .38em;transform:rotate(-2deg);font:600 .93em 'Nanum Pen Script','Segoe Print',cursive;color:#8b524e}
+.chapter .passing{z-index:2}
+.chapter .passing.flower,.chapter .passing.brooch{width:min(12vw,16vh);left:51%;bottom:38%}
+.chapter .passing.pouch{width:min(16vw,22vh);left:52%;bottom:35%}
+.chapter .passing.bear{width:min(20vw,27vh);left:52%;bottom:32%}
+.chapter .passing.scarf{width:min(27vw,36vh);left:51%;bottom:28%}
+.chapter .palms{z-index:-1;top:47%;left:5%;width:85%}
+.part-thanks .passing{animation:none}
+.chapter .floor{inset:0;width:100%;height:100%;max-height:none;background:none;border:0;outline:0;box-shadow:none;overflow:visible;pointer-events:none;display:block;padding:0}
+.chapter .floor>h2,.chapter .floor>p,.chapter .floor>span{position:absolute;left:4%;background:#2b1829e8;border:1px solid #a66d50;border-radius:.5em;padding:.2em .65em;margin:0}
+.chapter .floor>h2{top:13%}.chapter .floor>p{top:20%;max-width:33%}.chapter .floor>span{bottom:4%}
+.chapter .dust-field{position:absolute;inset:0}
+.chapter .dust-field button{position:absolute;pointer-events:auto;color:#eee1d3;font-size:.68em;background:radial-gradient(ellipse,#8e8292b0 15%,#afa2a966 46%,transparent 72%);border:0;border-radius:50%;width:12%;height:7%;filter:blur(.25px);text-shadow:1px 1px #382537;transition:transform .2s,opacity .2s}
+.chapter .dust-field button:is(:hover,:focus-visible){transform:scale(1.15);text-decoration:none}
+.chapter .dust-field .dust-0{left:9%;top:73%}.chapter .dust-field .dust-1,.chapter .dust-field .scrap-1{left:28%;top:81%}.chapter .dust-field .dust-2{left:47%;top:71%}.chapter .dust-field .dust-3,.chapter .dust-field .scrap-3{left:66%;top:82%}.chapter .dust-field .dust-4{left:84%;top:69%}
+.chapter .dust-field .found-scrap{background:none;color:#ffc887;text-decoration:underline;font-weight:700}
+.chapter .floor-bin{position:absolute;right:5%;bottom:2%;width:16%;aspect-ratio:1}
+.chapter .floor-bin .scrap-contents{position:absolute;left:27%;top:34%;width:46%;height:22%;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;z-index:2}
+.chapter .finish-clean{position:absolute;right:4%;top:15%;pointer-events:auto;background:#583529;border:2px solid #ce9a5e;border-radius:.5em}
+@media(max-aspect-ratio:1/1){.chapter .wood{left:48%;width:47%;font-size:1em}.chapter .work-visual{flex-direction:column}.chapter .live-chart{width:100%;display:flex;align-items:center;gap:.3em}.chapter .live-chart canvas{width:45%;height:55px}.chapter .floor>p{max-width:80%}.chapter .dust-field button{width:22%;height:6%}.chapter .floor-bin{width:30%}.chapter .record-row{grid-template-columns:1fr}.chapter .passing.flower,.chapter .passing.brooch,.chapter .passing.pouch,.chapter .passing.bear,.chapter .passing.scarf{width:25vw;left:50%;bottom:40%}}
+#game.admitting #background{background:url(assets/backgrounds/door.webp) center/cover}
+#game[data-scene=open] #background::after{content:'';position:absolute;inset:0;background:url(assets/backgrounds/open-alley.png) center/100% 100%;opacity:0;transition:opacity .35s}
+#game[data-scene=open].swing #background::after{opacity:1}
+#game[data-scene=open].swing .door-moving{animation:none;transform:none}
+#game[data-scene=open].swing .door-moving .door-leaf{transform-origin:100% 50%;animation:leafOpen .8s ease-out both}
+@keyframes leafOpen{to{transform:perspective(1100px) rotateY(-78deg)}}
+.chapter .floor-bin .prop{width:100%}
+.chapter.part-work .saying{top:32%}
+.chapter .live-chart{position:absolute;right:0;top:-15vh}
+.chapter .live-chart canvas{height:90px;object-fit:contain}
+.chapter.part-work .needles{bottom:12%}
+@media(max-aspect-ratio:1/1){.chapter .live-chart{position:static;width:100%}.chapter.part-work .saying{top:19%}.chapter.part-work .needles{bottom:10%}}
+.chapter.part-work .saying{overflow:visible;max-height:none}
+.chapter.part-night .book{inset:15% 15% 14% 16%;transform:rotate(-4deg);grid-template-columns:.86fr 1.24fr;gap:5%;background:linear-gradient(90deg,#f2d8b1 0%,#e8cca5 45%,#c39c72 48%,#f0d8b0 51%,#edcfa3 100%);box-shadow:0 0 0 5px #704539,0 8px 25px #140f18a8}
+.chapter.part-night .book article+article{margin:0 4% 5% 0;padding:3% 3%}
+.chapter.part-night .record-row{font-size:.9em}
+.chapter.part-thanks .receiver{animation:softFaceArrival .5s ease-out both}
+@keyframes softFaceArrival{from{filter:brightness(.72)}to{filter:brightness(1)}}
+@media(max-aspect-ratio:1/1){.chapter.part-night .book{inset:11% 5% 15%;transform:none;grid-template-columns:1fr;overflow:auto}.chapter.part-work .saying{overflow:visible}}
+#app.chapter,#app.chapter *{box-sizing:border-box}
+#app.chapter #piece{height:min(33vh,240px);width:100%;object-fit:contain}
+@media(max-aspect-ratio:1/1){
+ #app.chapter .plans{top:32%;left:3%;width:94%;max-height:11%;display:flex;align-items:center;gap:.25em;overflow-x:auto;overflow-y:hidden;white-space:nowrap;padding:.25em}
+ #app.chapter .plans>b{flex:0 0 72px;white-space:normal;font-size:11px}
+ #app.chapter .plan{flex:0 0 114px;width:114px;min-height:3.5em}
+ #app.chapter .readout{top:10%;left:3%;width:94%;font-size:11px;gap:1em}
+ #app.chapter.part-board .saying{top:46%;left:4%;width:92%;max-height:31vh;padding:.65em}
+ #app.chapter.part-board .saying .word{font-size:.9em}
+ #app.chapter.part-work .palette2{top:40%;left:3%;right:auto;width:94%;height:8%;max-height:none;display:flex;align-items:center;gap:.3em;overflow-x:auto;overflow-y:hidden;white-space:nowrap;padding:.25em;font-size:11px}
+ #app.chapter.part-work .palette2>b,#app.chapter.part-work .palette2 button{flex:0 0 auto;width:auto}
+ #app.chapter.part-work .saying{top:50%;left:4%;width:92%;height:28%;padding:0;overflow:visible}
+ #app.chapter .work-visual{flex-direction:row;align-items:start;gap:.25em}
+ #app.chapter .live-knit{width:58%;flex:0 0 58%}
+ #app.chapter #piece{height:19vh}
+ #app.chapter .live-chart{width:42%;display:block;padding:.2em;font-size:10px}
+ #app.chapter .live-chart canvas{width:100%;height:65px}
+ #app.chapter .live-chart span{font-size:9px}
+ #app.chapter.part-work .needles{bottom:6%;height:17%;width:100%;left:0}
+ #app.chapter .spare{top:73%;left:80%;width:15%}
+ #app.chapter.part-night .book{inset:10% 4% 14%;display:block;width:auto;max-width:92vw;padding:.4em;overflow-y:auto;overflow-x:hidden}
+ #app.chapter.part-night .book article{min-width:0;overflow:visible;padding:.5em;text-align:left}
+ #app.chapter.part-night .book article:first-child .guest{float:right;width:29%;height:auto;margin:.2em}
+ #app.chapter.part-night .book article+article{margin:0;padding:.5em}
+ #app.chapter.part-night .record-row{grid-template-columns:1fr 42%;font-size:.88em}
+ #app.chapter .dust-field .dust-0{left:4%;top:72%}#app.chapter .dust-field .dust-1,#app.chapter .dust-field .scrap-1{left:27%;top:79%}#app.chapter .dust-field .dust-2{left:49%;top:69%}#app.chapter .dust-field .dust-3,#app.chapter .dust-field .scrap-3{left:70%;top:77%}#app.chapter .dust-field .dust-4{left:74%;top:56%}
+ #app.chapter .floor-bin{right:9%;width:27%}
+}

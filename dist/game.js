@@ -6,10 +6,11 @@ const btn=(a,label,i='',cls='')=>'<button class="'+cls+'" data-action="'+a+'" da
 const drinks=['캐모마일차','루이보스차','라벤더차','커피','녹차'];
 const colors=['안개빛','등꽃빛','살구빛','남빛','장미빛','꿀빛'];
 const notes=['좋아하던 영화와 뜨개질이 요즘은 즐겁지 않다고 했다.','밤에 열 시간을 자고도 낮에 두세 시간씩 더 잤다.','저녁을 먹고도 자꾸 빵이 먹고 싶었다.','팔다리가 몇 시간씩 무거워 빨래를 개기 어려웠다.','거절로 들린 말이 며칠씩 남아 모임을 피하기도 했다.','딸의 장학금 소식을 듣자 잠시 마음이 가벼워졌다.'];
+const noteMarks=['흥미가 줄었나??','잠이 많아졌나??','식욕이 늘었나??','팔다리가 무겁나??','거절이 오래 마음에 남나??','좋은 소식에는 웃음이 돌아오네??'];
 function load(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}}
 function save(key,value){try{localStorage.setItem(key,JSON.stringify(value))}catch{}}
 function fresh(day=1,score=70,previous=''){
- return {screen:'title',day,score,previous,step:0,phase:'talk',reply:'',drink:'',identified:false,pattern:0,scars:0,scissors:2,wrong:[],stock:Array(6).fill(0),stitches:[],scraps:0,active:0,outcome:'',income:0,heard:0,auto:false}
+ return {screen:'title',day,score,previous,step:0,phase:'talk',reply:'',drink:'',identified:false,pattern:0,scars:0,scissors:2,wrong:[],stock:Array(6).fill(0),stitches:[],scraps:0,scrapColors:[],dustCleared:[],floorScraps:[],active:0,outcome:'',income:0,heard:0,auto:false}
 }
 let state=fresh(),sound=true,frame=0,epoch=0,roadAbort;
 const sum=()=>state.stock.reduce((a,b)=>a+b,0),pattern=()=>PATTERNS[state.pattern];
@@ -34,18 +35,18 @@ function render(){
  stage(({title:'title',inside:'open',entry:'open',tea:'parlor',talk:'parlor',report:'sample',box:'desk',board:'knit',work:'knit',book:'sample',gift:'parlor',thanks:'parlor',leave:'parlor',clean:'parlor',lock:'open',night:'sample',failure:'parlor'})[s]);
  if(s==='title'){
   const resume=load('sayeon-next',null);
-  app.innerHTML='<main class="start"><h1>사연<span>(絲緣)</span> 있음</h1>'+btn('start','새 이야기')+(resume?btn('resume',resume.day+'일차 이어하기'):'')+btn('settings','설정 · 작품 수첩')+'</main>';return
+  app.innerHTML='<main class="start"><h1>사연 있음,</h1>'+btn('start','새 이야기')+(resume?btn('resume',resume.day+'일차 이어하기'):'')+btn('settings','설정 · 작품 수첩')+'</main>';return
  }
  if(s==='arrival'||s==='return'){road(s==='return');return}
  const head=banner();
  if(s==='inside'||s==='lock'){
   const close=s==='lock';
-  app.innerHTML=head+'<div class="soliloquy">'+(close?'이제 문을 잠그고 집에 가자.':state.day===1?'5월의 첫 출근날.<br>슬슬 가게를 열어볼까.':'비가 또 내린다.<br>오늘은 조금 더 천천히 들어 봐야지.')+'</div>'+btn('flip','<span>'+(close?'영업 중':'준비 중')+'</span><small>'+(close?'팻말 뒤집고 문 잠그기':'영업 중으로 뒤집기')+'</small>','','wood');return
+  app.innerHTML=head+'<div class="soliloquy">'+(close?'이제 문을 잠그고 집에 가자.':state.day===1?'5월의 첫 출근날.<br>슬슬 가게를 열어볼까.':'비가 또 내린다.<br>오늘은 조금 더 천천히 들어 봐야지.')+'</div>'+btn('flip','<span class="sign-face sign-front">'+(close?'영업 중':'준비 중')+'</span><span class="sign-face sign-back">'+(close?'준비 중':'영업 중')+'</span><small>'+(close?'팻말 뒤집고 문 잠그기':'영업 중으로 뒤집기')+'</small>','','wood');return
  }
  if(s==='entry'){
   app.innerHTML=head+'<div class="hesitate"></div>'+btn('seat','건너뛰기','','skip');
-  later(1390,()=>{lib.cue('bell');app.classList.add('crossing');$('#game').classList.add('swing')});later(2070,()=>{$('#game').classList.remove('swing');stage('parlor')});
-  later(3360,()=>go('tea'));return
+  later(1390,()=>{lib.cue('bell');app.classList.add('crossing');$('#game').classList.add('swing')});
+  later(3360,()=>{$('#game').classList.remove('swing');go('tea')});return
  }
  if(s==='tea'){
   app.innerHTML=head+guest(0,'sit')+'<section class="rpg"><div><em>주인장</em><p>비 맞으셨죠. 잠시 앉아 계세요.<br>마실 걸 좀 내드릴게요.</p></div><nav class="drinks">'+drinks.map((d,i)=>btn('drink',d,i)).join('')+'</nav></section>';return
@@ -53,12 +54,12 @@ function render(){
  if(s==='talk'){talk(head);return}
  if(s==='report'||s==='book'||s==='night'){pages(s);return}
  if(s==='box'){
-  app.innerHTML=head+'<div class="onlyBox">'+prop(0)+'</div><div class="box-copy">“저희는 손님의 상황에 맞춰서 실을 선택해 드립니다.”'+btn('board','뜨개판 펼치기')+'</div>';return
+  app.innerHTML=head+'<div class="onlyBox">'+prop(0)+'</div><div class="box-copy">실 상자에서 뭉치를 꺼내 뜨개판을 준비한다.'+btn('board','실 꺼내기 → 뜨개판 펼치기')+'</div>';return
  }
  if(s==='board'||s==='work'){board(head);return}
  if(s==='gift'||s==='thanks'){
   const done=s==='thanks';
-  app.innerHTML=head+'<div class="present">'+guest(done?5:3,'receiver')+(done?guest(4,'shade'):'')+'<div class="passing '+pattern().type+'"><canvas id="present" width="320" height="240"></canvas><div class="palms"></div></div></div>'+
+  app.innerHTML=head+'<div class="present">'+guest(done?5:3,'receiver')+'<div class="passing '+pattern().type+'"><canvas id="present" width="320" height="240"></canvas><div class="palms"></div></div></div>'+
    (done?'<section class="rpg endingline"><div><em>한으뜸</em><p>감사합니다.</p><small>으뜸 씨는 선물을 두 손으로 받아 한참 들여다보았다.</small></div>'+btn('bye','배웅하기')+'</section>':'');
   const c=$('#present');if(state.pattern===4)lib.paintScarf(c,state.stitches[0],'wave','gift',state.stitches);else drawPattern(c,pattern().type,state.stitches,false);
   if(!done){later(1180,()=>{$('.receiver').className='guest pose4 receiver'});later(2050,()=>go('thanks'))}return
@@ -66,27 +67,33 @@ function render(){
  if(s==='failure'){
   app.innerHTML=head+guest(0)+'<section class="rpg"><div><em>주인장</em><p>오늘은 더 이상 작업이 어려울 것 같아요. 죄송합니다. 내일 다시 와 주실래요?</p><small>오늘 수입 0원　·　평판 −10</small></div>'+btn('bye','배웅하기')+'</section>';return
  }
- if(s==='leave'){app.innerHTML=head+'<div class="depart"></div>';later(1500,()=>lib.cue('bell'));later(2250,()=>go('clean'));return}
+ if(s==='leave'){
+  const carrying=state.outcome==='gift';
+  app.innerHTML=head+(carrying?'<div class="rising-group">'+guest(5)+'<div class="passing '+pattern().type+'"><canvas id="carry" width="320" height="240"></canvas></div></div>':guest(0,'rising'))+'<div class="depart '+(carrying?'revealed':'')+'"></div>';
+  if(carrying){const c=$('#carry');if(state.pattern===4)lib.paintScarf(c,state.stitches[0],'wave','gift',state.stitches);else drawPattern(c,pattern().type,state.stitches,false)}
+  later(1500,()=>lib.cue('bell'));later(2900,()=>go('clean'));return
+ }
  if(s==='clean'){
-  app.innerHTML=head+'<section class="floor"><h2>가게 청소</h2><p>의자 밑에 실 한 가닥이 떨어져 있다.</p>'+btn('sweep','<svg viewBox="0 0 180 70"><path d="M3 49 Q20 4 65 35 C145 88 117 2 72 24 S130 60 173 13" fill="none" stroke="#ffbd68" stroke-width="6"/></svg>떨어진 실 줍기','','loose')+prop(1)+'<span>자투리 실 바구니 · '+state.scraps+'조각</span></section>';return
+  app.innerHTML=head+'<section class="floor"><h2>가게 청소</h2><p>먼지를 쓸어 보자. 실 조각이 보이면 자투리 상자에 담는다.</p><div class="dust-field">'+[0,1,2,3,4].map(n=>state.dustCleared.includes(n)?(n===1||n===3)&&!state.floorScraps.includes(n)?btn('floorScrap','실 조각 줍기',n,'found-scrap scrap-'+n):'<span class="cleaned-patch"></span>':btn('dust','먼지 쓸기',n,'dust-patch dust-'+n)).join('')+'</div><div class="floor-bin">'+prop(1)+scrapContents()+'</div><span>자투리 실 '+state.scraps+'조각</span>'+(state.dustCleared.length===5&&state.floorScraps.length===2?btn('finishClean','청소 마치고 문 잠그기','','finish-clean'):'')+'</section>';return
  }
 }
 function talk(head){
  const b=STORY[state.step],speaking=!!state.reply;
  const lines=state.step===0?'…비가 좀 그칠 때까지만 있을게요.':b.lines.join(' ');
- app.innerHTML=head+guest(1,'listening')+guest(2,'sipping')+'<section class="rpg"><div><em>'+(state.identified?'한으뜸':'손님')+'　·　'+state.drink+'</em><p>'+(speaking?state.reply:lines)+'</p></div><nav>'+(speaking?btn('talkNext','계속 듣기'):b.choices.map((a,i)=>btn('talkChoice',esc(a[0]),i)).join(''))+'</nav></section>';
+ app.innerHTML=head+guest(1,'listening')+'<section class="rpg"><div><em>'+(speaking?'주인장에게 · 한으뜸':state.identified?'한으뜸':'손님')+'　·　'+state.drink+'</em><p>'+(speaking?state.reply:lines)+'</p></div><nav>'+(speaking?btn('talkNext','계속 듣기'):b.choices.map((a,i)=>btn('talkChoice',esc(a[0]),i)).join(''))+'</nav></section>';
 }
 function profile(){
- return '<dl><dt>이름</dt><dd>'+(state.identified?'한으뜸':'??')+'</dd><dt>나이</dt><dd>'+(state.identified?'49세':'??')+'</dd><dt>가족</dt><dd>'+(state.step>=5?'남편, 대학에 입학한 딸':state.step>=3?'대학에 입학한 딸':'미상')+'</dd><dt>직업</dt><dd>미상</dd><dt>음료</dt><dd>'+(state.drink||'미정')+'</dd></dl>'
+ return '<dl><dt>이름</dt><dd>'+(state.identified?'한으뜸':'손님')+'</dd><dt>나이</dt><dd>'+(state.identified?'49세':'아직 듣지 못함')+'</dd>'+(state.outcome==='gift'?'<dt>완성한 작품</dt><dd>'+pattern().name+'</dd>':'')+'</dl>'
 }
 function pages(s){
  const night=s==='night',report=s==='report';
- const text=report?'<h2>손님 기록</h2>'+profile():night?'<h2>잠들기 전</h2><p>가게 평판　<strong>'+state.score+'점</strong>　'+(state.outcome==='gift'?'＋5':'−10')+'</p><p>수입　'+state.income.toLocaleString('ko-KR')+'원</p><p>자투리 실 바구니　'+state.scraps+'조각</p>':'<h2>한으뜸</h2><p>49세　·　'+state.drink+'</p>';
- const lines=notes.slice(0,state.heard).map((n,i)=>'<p>'+(night?n:esc(['뜨개질도, 그 좋아하던 영화도 영 재미가 없어요.','낮에 두세 시간씩 또 자요.','저녁 먹고 나면 꼭 또 뭘 먹고 싶더라고요.','팔다리가 어찌나 무거운지 몰라요.','누가 날 싫어하나 싶으면 며칠씩 일이 손에 안 잡혀요.','지금은 잠깐 마음이 가벼워졌어요.'][i]))+'</p>').join('');
- const right=report?'<h2>노란 목도리</h2><p>딸아이가 입학식 날에도 풀지 않았다는 목도리. 으뜸 씨는 그 이야기를 할 때 한참 창가의 노란 실을 바라보았다.</p>':'<h2>'+(night?'오늘 들은 이야기':'으뜸 씨가 남긴 말')+'</h2>'+lines;
+ const text=report?'<h2>손님 기록</h2>'+profile():night?'<h2>한으뜸 · 49세</h2>'+(state.outcome==='gift'?'<p>완성한 작품　'+pattern().name+'</p>':'')+'<h3>잠들기 전</h3><p>가게 평판　<strong>'+state.score+'점</strong>　'+(state.outcome==='gift'?'＋5':'−10')+'</p><p>수입　'+state.income.toLocaleString('ko-KR')+'원</p><p>자투리 실 바구니　'+state.scraps+'조각</p>':'<h2>한으뜸 · 49세</h2><p>완성할 작품　'+pattern().name+'</p>';
+ const lines=notes.slice(0,state.heard).map((n,i)=>night?'<div class="record-row"><p>'+n+'</p><span>'+noteMarks[i]+'</span></div>':'<p>'+esc(['뜨개질도, 그 좋아하던 영화도 영 재미가 없어요.','낮에 두세 시간씩 또 자요.','저녁 먹고 나면 꼭 또 뭘 먹고 싶더라고요.','팔다리가 어찌나 무거운지 몰라요.','누가 날 싫어하나 싶으면 며칠씩 일이 손에 안 잡혀요.','지금은 잠깐 마음이 가벼워졌어요.'][i])+'</p>').join('');
+ const right=report?'<h2>노란 목도리</h2><p>딸아이가 입학식 날에도 풀지 않았다는 목도리. 으뜸 씨는 그 이야기를 할 때 한참 창가의 노란 실을 바라보았다.</p>':'<h2>'+(night?'오늘 들은 이야기':'으뜸 씨가 남긴 말')+'</h2>'+(night?'<small>주인장이 곁에 적어 둔 물음표. 진단이 아닌 기록이다.</small>':'')+lines;
  app.innerHTML='<div class="book"><article>'+guest(night&&state.outcome==='gift'?5:0)+text+'</article><article>'+right+'</article></div><nav class="page-actions">'+(night?btn('tomorrow','다음 날 출근')+btn('home','처음으로'):report?btn('box','실 상자 열기'):btn('work','뜨개판으로 돌아가기'))+'</nav>';
 }
 function prop(i){return '<i class="prop item'+i+'"></i>'}
+function scrapContents(){return '<div class="scrap-contents" aria-label="상자에 담긴 실 조각">'+(state.scrapColors||[]).map((n,i)=>'<i style="--scrap-color:'+YARNS[n%YARNS.length].color+';--scrap-tilt:'+((i%5)-2)*18+'deg"></i>').join('')+'</div>'}
 function slot(v){return ('◉'.repeat(Math.floor(v/5))+(v%5?' '+v%5+'코':''))||'0코'}
 function board(head){
  const work=state.screen==='work',b=STORY[state.step],ready=work&&state.stitches.length===pattern().slots;
@@ -94,20 +101,20 @@ function board(head){
  let copy='';
  if(!work){
   const choices=b.choices.map((a,i)=>btn('answer',esc(a[0]),i)).join('');
-  if(state.phase==='search')copy='<small>마음에 걸리는 구절을 눌러 주세요.</small><p>'+b.lines.map((l,i)=>state.wrong.includes(i)?'<s>'+esc(l)+'</s>':btn('clue',esc(l),i,'word')).join(' ')+'</p>';
-  else if(state.phase==='answer')copy='<p>'+b.question+'</p><nav>'+choices+'</nav>';
-  else if(state.phase==='reply')copy='<p>'+state.reply+'</p>'+btn('more',state.step===8?'수첩 펼치기':'계속 듣기');
+  if(state.phase==='search')copy='<small>손님이 한 말에서 마음에 걸리는 구절을 눌러 주세요.</small><div class="speech-label">한으뜸의 말</div><div class="guest-lines">'+b.lines.map((l,i)=>state.wrong.includes(i)?'<s>'+esc(l)+'</s>':btn('clue',esc(l),i,'word')).join('')+'</div>';
+  else if(state.phase==='answer')copy='<div class="speech-label">한으뜸</div><p>'+b.question+'</p><div class="speech-label owner-label">주인장의 말</div><nav>'+choices+'</nav>';
+  else if(state.phase==='reply')copy='<div class="speech-label">한으뜸</div><p>'+state.reply+'</p>'+btn('more',state.step===8?'수첩 펼치기':'계속 듣기');
   else copy='<p>'+(state.phase==='gray'?'쓸 수 없는 회색 실이 나왔다.':state.reply)+'</p>'+btn('cut',state.scissors?'✂ '+(state.phase==='gray'?'회색 실 잘라 버리기':'엉킨 실 잘라내기'):'가위 사용 횟수 소진 · 작업 중단');
  }else{
-  copy='<canvas id="piece" width="320" height="240"></canvas><small>'+pattern().name+'　'+state.stitches.length+' / '+pattern().slots+'코</small>';
+  copy='<div class="work-visual"><div class="live-knit"><canvas id="piece" width="320" height="240"></canvas><small>바늘에 걸린 '+pattern().name+'　'+state.stitches.length+' / '+pattern().slots+'코</small></div><div class="live-chart"><b>'+pattern().name+' 도안</b><canvas id="chart" width="160" height="140"></canvas><span>■ 완성한 코　□ 남은 코</span></div></div>';
  }
  app.innerHTML=head+'<aside class="plans"><b>도안　·　◉ = 5코</b>'+plans+'</aside><section class="bench">'+
- '<div class="woolbox">'+prop(0)+'</div><div class="spare">'+prop(1)+'<span>자투리 '+state.scraps+'</span></div>'+
+ '<div class="woolbox">'+prop(0)+'</div><div class="spare">'+prop(1)+scrapContents()+'<span>자투리 '+state.scraps+'</span></div>'+
  '<div class="readout"><span>모은 실　'+slot(sum())+'</span><span>이번 실 '+(5-state.scars)+'코　가위　'+[0,1].map(i=>i<state.scissors?'✂':'·').join(' ')+'</span></div>'+
  '<div class="saying">'+copy+'</div><div class="needles">'+prop(2)+prop(2)+'<i></i><i></i></div><canvas id="fiber"></canvas></section>'+
  (work?'<aside class="palette2"><b>실 고르기</b>'+state.stock.map((v,i)=>'<button data-action="color" data-i="'+i+'" '+(!v?'disabled':'')+' class="'+(state.active===i?'chosen':'')+'"><i style="background:'+YARNS[i].color+'"></i>'+colors[i]+'　'+v+'코</button>').join('')+'</aside><div class="finish">'+(ready?btn('gift','완성 · 선물하기'):btn('stitch','한 코 뜨기')+btn('auto',state.auto?'잠시 멈추기':'이어 뜨기'))+(state.stitches.length?btn('undo','한 코 풀기'):'')+'</div>':'<div class="listen-counter">'+(state.step-2)+' / 6</div>');
  document.querySelectorAll('.plan canvas').forEach((c,i)=>drawPattern(c,PATTERNS[i].type,Array.from({length:PATTERNS[i].slots},(_,j)=>j%6),true));
- if(work)drawPattern($('#piece'),pattern().type,state.stitches,false);
+ if(work){lib.paintWorkpiece($('#piece'),pattern(),state.stitches);lib.paintPatternChart($('#chart'),pattern(),state.stitches)}
  else if(['gray','knot','answer'].includes(state.phase))thread(state.phase,1);
 }
 
@@ -133,32 +140,24 @@ function thread(kind,t,cut=0){
  const canvas=$('#fiber'),c=canvas.getContext('2d');
  if(canvas.width!==1200){canvas.width=1200;canvas.height=800}
  c.setTransform(12,0,0,8,0,0);c.clearRect(0,0,100,100);
- const gray=kind==='gray',knot=kind==='knot',y=YARNS[state.step-3],u=Math.min(1,t*1.65);
- c.lineJoin=c.lineCap='round';
- function stroke(path){
-  for(const [width,color] of [[1.1,'#37183188'],[.81,gray?'#777582':y.dark],[.48,gray?'#cccbd0':y.color],[.13,'#fff6df99']]){
-   c.strokeStyle=color;c.lineWidth=width;c.stroke(path)
-  }
+ const gray=kind==='gray',knot=kind==='knot',y=YARNS[Math.max(0,state.step-3)],u=Math.min(1,t*1.3);
+ const color=gray?'#aba8b0':y.color,dark=gray?'#77717b':y.dark;
+ const mix=(a,b,p)=>'#'+[1,3,5].map(n=>Math.round(parseInt(a.slice(n,n+2),16)*(1-p)+parseInt(b.slice(n,n+2),16)*p).toString(16).padStart(2,'0')).join('');
+ c.lineJoin=c.lineCap='round';c.globalAlpha=1-cut;
+ // The strand starts in the dark yarn ball and takes on its memory color as it leaves it.
+ const point=p=>[12+58*p,24+37*p+Math.sin(p*6.3)*2*(1-p)+(knot?Math.sin(p*28)*2*p:0)+cut*16*p];
+ for(let j=0;j<Math.ceil(u*95);j++){
+  const p=j/95,q=Math.min(u,(j+1)/95),a=point(p),b=point(q),shade=mix('#2d2533',color,Math.min(1,p*3.3));
+  c.strokeStyle='#271b2b88';c.lineWidth=1.1;c.beginPath();c.moveTo(...a);c.lineTo(...b);c.stroke();
+  c.strokeStyle=shade;c.lineWidth=.58;c.beginPath();c.moveTo(...a);c.lineTo(...b);c.stroke();
+  if(j%5===0){c.strokeStyle=mix('#4c3744',dark,Math.min(1,p*3))+'99';c.lineWidth=.08;c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(a[0]+.8,a[1]-.65);c.stroke()}
  }
- const path=new Path2D();
- if(cut<1){
-  for(let j=0;j<=Math.floor(180*u);j++){
-   const p=j/180;
-   path.lineTo(12+38*p+Math.sin(p*6.28)*1.3,24+40*p+Math.sin(p*5.4)*9*(1-p)+Math.sin(p*10-t*8)*2.6*p*(1-p)*4)
-  }
- }
- const v=Math.max(0,(t-.6)/.4);
- c.globalAlpha=1-cut;stroke(path);c.globalAlpha=1;
- if(u===1){
-  c.save();c.translate(50+37*cut,64+12*cut-22*Math.sin(cut*Math.PI));c.scale(1-.52*cut,1-.52*cut);
-  if(gray)c.globalAlpha=1-cut;
-  const coil=new Path2D();
-  for(let j=0;j<=600*v;j++){
-   let a=j*.14,r=Math.min(1,j/90)*(.75+j/2400);
-   coil.lineTo(r*(knot?(6+2*Math.sin(.13*a))*Math.sin(.59*a):5.6*Math.cos(a)*Math.cos(a*.045)),r*(knot?6*Math.cos(a*.91)+2*Math.sin(a*.21):6*Math.sin(a)+3*Math.cos(a*.93)))
-  }
-  stroke(coil);c.restore()
- }
+ // A matte ball rotates while shrinking; its loose end joins the drawn strand exactly.
+ c.save();c.translate(12,24);c.rotate(t*1.2);const radius=5.6-2.2*Math.min(1,t);c.scale(radius/5.6,radius/5.6);
+ c.fillStyle=mix('#24212d',color,Math.min(1,t*.8));c.beginPath();c.arc(0,0,5.6,0,Math.PI*2);c.fill();
+ c.strokeStyle=mix('#433646',dark,Math.min(1,t));c.lineWidth=.45;
+ for(let j=-4;j<=4;j+=1.4){c.beginPath();c.moveTo(-4.6,j);c.quadraticCurveTo(0,j-2,4.6,j+1);c.stroke()}
+ c.restore();c.globalAlpha=1;
 }
 function unwind(kind,done){
  $('.saying').classList.add('vanish');
@@ -181,7 +180,7 @@ function knit(){
  })
 }
 function nextDay(){
- const next={day:state.day+1,score:state.score,previous:state.outcome,scraps:state.scraps};
+ const next={day:state.day+1,score:state.score,previous:state.outcome,scraps:state.scraps,scrapColors:state.scrapColors};
  save('sayeon-next',next);go('night')
 }
 function act(a,i){
@@ -198,7 +197,7 @@ function act(a,i){
  case 'resume':case 'tomorrow':case 'start':
   state=Object.assign(fresh(),a==='start'?{}:load('sayeon-next',{}));lib.cue('start');go('arrival');break;
  case 'skip':lib.cue('bell');if(state.screen==='return')nextDay();else go('inside');break;
- case 'flip':state.busy=true;$('.wood').classList.add('turn');later(425,()=>{$('.wood span').textContent=state.screen==='lock'?'영업 종료':'영업 중';lib.cue('snip')});later(1400,()=>{state.busy=false;go(state.screen==='lock'?'return':'entry')});break;
+ case 'flip':state.busy=true;$('.wood').classList.add('turn');later(425,()=>lib.cue('snip'));later(1400,()=>{state.busy=false;go(state.screen==='lock'?'return':'entry')});break;
  case 'seat':$('#game').classList.remove('swing');go('tea');break;
  case 'drink':state.drink=drinks[i];go('talk');break;
  case 'talkChoice':state.identified=true;state.reply=b.choices[i][1];render();break;
@@ -218,10 +217,9 @@ function act(a,i){
   if(!state.scissors){settle(false);break}
   const knot=state.phase==='knot';
   state.scissors--;state.scars+=2;
-  $('.bench').insertAdjacentHTML('beforeend','<div class="snipping"><i></i><i></i></div>');
   later(490,()=>lib.cue('snip'));
   animate(1300,t=>thread(state.phase,1,Math.max(0,(t-.38)/.62)),()=>{
-   if(knot)state.scraps++;state.phase=knot?'answer':'search';render()
+   if(knot){state.scraps++;state.scrapColors.push(Math.max(0,k))}state.phase=knot?'answer':'search';render()
   });break
  }
  case 'more':state.scars=0;if(++state.step===9)go('book');else resetThread();break;
@@ -232,7 +230,9 @@ function act(a,i){
  case 'undo':state.auto=false;state.stock[state.stitches.pop()]++;render();break;
  case 'gift':if(state.stitches.length===pattern().slots)settle(true);break;
  case 'bye':go('leave');break;
- case 'sweep':state.busy=true;$('.floor').classList.add('swept');later(1250,()=>{state.busy=false;state.scraps++;go('lock')});break
+ case 'dust':if(state.screen==='clean'&&!state.dustCleared.includes(i)){state.dustCleared.push(i);render()}break;
+ case 'floorScrap':if(state.screen==='clean'&&state.dustCleared.includes(i)&&!state.floorScraps.includes(i)){state.floorScraps.push(i);state.scraps++;state.scrapColors.push(i===1?2:4);render()}break;
+ case 'finishClean':if(state.dustCleared.length===5&&state.floorScraps.length===2)go('lock');break
  }
 }
 app.addEventListener('click',e=>{
@@ -245,7 +245,7 @@ function road(home){
  app.insertAdjacentHTML('beforeend',btn('skip','건너뛰기','','skip'));
  $('.dawn-label').textContent=state.day+'일차　'+(home?'19:05　퇴근길':'05:15　출근길');
  const dir=home?-1:1,end=home?-142:597,street=$('#street'),c=street.getContext('2d'),speech=$('#speech'),enter=$('#enterShop');
- const messages=[[-6,'우산 좀 이쪽으로.'],[28,'어깨 다 젖었네.'],[123,state.previous==='failed'?'어제 2층 가게에서 빈손으로 왔대.':'이번 차 놓치면 늦겠다.'],[155,state.previous==='failed'?'다시 가긴 망설여지겠어.':'아직 오 분 남았어.'],[240,'오늘은 어디까지 걸을까?'],[272,'다리 밑까지만 가자.'],[367,'두부야, 천천히!'],[391,'멍!'],[419,'발 좀 닦고 가자.'],[475,'계단 미끄러워요.']];
+ const messages=[[-6,'우산 좀 이쪽으로.'],[28,'어깨 다 젖었네.'],[123,state.previous==='failed'?'어제 2층 가게에서 빈손으로 왔대.':'이번 차 놓치면 늦겠다.'],[155,state.previous==='failed'?'다시 가긴 망설여지겠어.':'아직 오 분 남았어.'],[240,'빌린 책 오늘 반납해야 해.'],[272,'마지막 장만 읽고 줄게.'],[367,'두부야, 천천히!'],[391,'멍!'],[419,'발 좀 닦고 가자.'],[475,'화분은 안쪽으로 옮겨놔야지.']];
  let x=home?597:-142,target=x,face=dir,travel=0,cam,door=null,last=performance.now();
  roadAbort=new AbortController();
  const on=(el,event,f)=>el.addEventListener(event,f,{signal:roadAbort.signal});
