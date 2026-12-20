@@ -1,6 +1,6 @@
 (function(lib){
 "use strict";
-let context,master,rain,enabled=false,mode='',timer,index=0;
+let context,master,rain,enabled=false,bgm=lib.createSceneBGM();
 function soundEnabled(on,gesture=false){
  enabled=on;
  if(on&&gesture&&!context){
@@ -36,6 +36,7 @@ function soundEnabled(on,gesture=false){
  const t=context.currentTime;
  master.gain.cancelScheduledValues(t);
  master.gain.setValueAtTime(on?.72:0,t);
+ bgm.audio(context,master,on);
 }
 function rainAtDoor(outside){
  if(rain)rain.gain.setTargetAtTime(outside?1.05:.34,context.currentTime,outside?1.15:.5)
@@ -70,13 +71,6 @@ function cue(kind){
  default:noise(({snip:2900,paper:1500,stitch:820})[kind]||900,kind==='snip'?.46:.2,.14)
  }
 }
-function music(next){
- if(!context||mode===next)return;
- clearInterval(timer);mode=next;index=0;
- if(!mode)return;
- const work=mode==='work',notes=work?[146.83,220,293.66,349.23,329.63,220,174.61,196]:[130.81,196,246.94,293.66,220,196,164.81,146.83];
- function play(){if(enabled)tone(notes[index++%notes.length],.046,4,0,.5)}
- play();timer=setInterval(play,work?1420:1730)
-}
+function music(screen,outcome){bgm.scene(screen,outcome)}
 Object.assign(lib,{music,soundEnabled,rainAtDoor,cue});
 })(window.Sayeon ||= {});

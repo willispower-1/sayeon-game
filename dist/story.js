@@ -65,3 +65,5 @@ const PATTERNS=[
 {name:'뜨개 곰인형',cost:400,type:'bear',desc:'몸통과 팔다리의 조각',slots:20},
 {name:'목도리',cost:520,type:'scarf',desc:'길게 이어지는 줄무늬',slots:26}
 ];
+
+PATTERNS.push({name:'꽃 장식',type:'blossom',slots:24},{name:'곰돌이 장식',type:'cub',slots:24});

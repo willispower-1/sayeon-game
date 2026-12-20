@@ -357,3 +357,207 @@
 .chapter .bench .cutHand{z-index:5}
 .chapter .plans.fixedPlan{opacity:1}
 .chapter .bench #piece{pointer-events:none}
+
+@font-face{font-family:Memo;src:url(assets/fonts/NanumPen.ttf) format('truetype')}
+.rig span,.chapter .wood span{font:500 2.55vw Memo,serif;text-shadow:1px 1px #412323;color:#edc397;letter-spacing:.03em;padding-bottom:3%;transform:rotate(-3deg)}
+.chapter .wood.turn span{animation:none}
+.chapter .wood.turn .rig{transform-origin:50% -70%;animation:hinge 1.25s both}
+@keyframes hinge{0%{rotate:0deg}34%{rotate:-9deg;transform:perspective(45vw) rotateY(90deg)}69%{rotate:6deg;transform:perspective(45vw) rotateY(0deg)}86%{rotate:-3deg}100%{rotate:0deg}}
+#game[data-screen=entry][data-scene=open] #background{background:url(assets/backgrounds/open-alley.png) center/100% 100%}
+#game[data-screen=entry][data-scene=open] #background img,.threshold:before{display:none}
+.chapter .drinking:after{display:none}
+.chapter .drinking{animation:wholePose 11s infinite}
+@keyframes wholePose{0%,34%,61%,100%{background-position:50% 0;translate:0 0}40%{background-position:50% 0;translate:-1% -1%}40.01%,54%{background-position:100% 0;translate:5% -1%}54.01%{background-position:50% 0;translate:-1% -1%}}
+.threshold .visitor,.seating .toChair,.exitWalk{background-image:url(assets/characters/walk-cycle.png);background-size:300% 100%}
+.seating .toChair{animation:nearSeat 1.9s both,walkFrames .63s steps(1,end) infinite}
+@keyframes nearSeat{0%{translate:24% -5%}52%{translate:2% -6%}77%{translate:0 4%;opacity:1}100%{translate:0 13%;opacity:0}}
+@keyframes walkFrames{0%{background-position:0 0}33%{background-position:50% 0}66%{background-position:100% 0}}
+.chapter .rising{transform-origin:48% 90%;animation:riseNow 1.61s both}
+@keyframes riseNow{0%{translate:0 0}30%{translate:-3% 3%;rotate:-6deg}67%{translate:-2% -8%;rotate:-3deg;opacity:1}100%{translate:6% -17%;opacity:0}}
+.exitWalk{position:absolute;width:min(48vw,82vh);aspect-ratio:1;left:41%;bottom:4%;scale:-1 1;animation:toExit 2.6s 1.25s both,walkFrames .62s steps(1,end) infinite}
+.exitWalk.lit{background-image:url(assets/characters/walk-cycle-revealed.png)}
+@keyframes toExit{0%{opacity:0;translate:0 4%}16%{opacity:1;translate:3% 0}40%{translate:34% -1%}70%{translate:64% 1%;opacity:1}100%{translate:99% -2%;opacity:0}}
+.chapter .litFace{animation:gentleLight 1.1s both}
+@keyframes gentleLight{0%{filter:brightness(.74)}100%{filter:brightness(1)}}
+.chapter .passing{width:min(14vw,24vh);left:55%;bottom:28%;animation:give 2.52s both}
+.chapter .passing.scarf{width:min(22vw,33vh);bottom:25%}
+.chapter .passing:is(.flower,.brooch,.blossom){width:min(12vw,18vh);bottom:31%}
+.chapter .passing:is(.cub,.bear){width:min(17vw,26vh)}
+@keyframes give{0%{translate:10vw 45vh;scale:1.25}55%,65%{translate:-6vw 2vh;rotate:-7deg}92%,100%{translate:0 0;rotate:0deg}}
+.chapter .part-thanks .passing,.chapter.part-thanks .passing{animation:none}
+.chapter .palms{animation-duration:2.48s;left:16%}
+.caseBox>div{padding:2.5vh 6%;gap:0}
+.caseBox>div>span{display:block;min-width:0;margin:-.4vh -1vw}
+.caseBox>button{margin-top:1.6vh;font-size:1.16em}
+.caseBox .skeinBall{height:min(24vh,21vw)}
+.chapter .saying .word{display:block;text-align:left;width:100%;padding:.19em .48em;border-radius:.35em;transition:background .15s}
+.chapter .saying .word:is(:hover,:focus-visible){background:#d6b6a276;text-decoration:none;color:#672741;box-shadow:inset 0 0 0 1px #ae624d}
+.chapter .saying nav{background:#e7c8ae88;padding:.3em .7em;border-radius:.5em;color:#513448}
+.chapter .saying nav button{width:100%}
+.chapter .saying nav small{color:#665161}
+.skeinBall:before{content:'';display:block;position:absolute;inset:0;background:var(--dye);opacity:var(--reveal,0);mix-blend-mode:color}
+.chapter .woolbox .skeinBall{filter:none;background-image:none;background-color:#161018;isolation:isolate}
+.chapter .woolbox .skeinBall:before{mix-blend-mode:normal}
+.chapter .woolbox .skeinBall:after{content:'';position:absolute;inset:0;background:url(assets/props/yarn-cream.webp) center/contain no-repeat;filter:grayscale(1);mix-blend-mode:soft-light}
+.chapter .woolbox .ball1:after,.chapter .woolbox .ball4:after{background-image:url(assets/props/yarn-rose.webp)}
+.chapter .woolbox .ball2:after,.chapter .woolbox .ball5:after{background-image:url(assets/props/yarn-indigo.webp)}
+.chapter.part-board{background:linear-gradient(90deg,#381527 0%,#451e2e 24%,transparent 26%,transparent 75%,#421827 76%,#3f182c)}
+.chapter .scissorRest{background:none;box-shadow:none;top:32%;left:78%;height:22%}
+.chapter .scissorRest img{min-height:0;max-height:22vh}
+.chapter .spare{width:20%;left:77%;top:75%}
+.spare .savedYarn{position:absolute;inset:19% 25% 36%;background:url(assets/props/yarn-rose.webp) center/contain no-repeat;filter:drop-shadow(1px 5px 3px #381620)}
+.stitchMap{position:absolute;right:1.6%;width:21%;top:10%;text-align:center;font-size:.83em;z-index:4}
+.stitchMap i{display:inline-block;width:.89vw;height:1.15vh;background:#885462;margin:1px;border-radius:2px}
+.stitchMap>div{height:1.6vh;line-height:1}
+.stitchMap .filled{background:#d9948c}.stitchMap .current{background:#ffdc8a}
+.hasChart .scissorRest{top:40%;height:15%}
+.hasChart .scissorRest img{max-height:15vh}
+#rowFabric{position:absolute;width:30%;height:23%;left:35%;bottom:28%}
+.chapter .bench.hasChart #piece{left:12%;top:31%;height:16vh}
+.chapter .bench .needles i:first-child{transform:rotate(42deg);transform-origin:91% 5%}
+.chapter .bench .needles i:last-child{transform:rotate(26deg);transform-origin:9% 5%}
+.chapter .bench .needles.loop i:first-child{animation:brace var(--period,1040ms) ease-in-out}
+.chapter .bench .needles.loop i:last-child{animation:drawLoop var(--period,1040ms) ease-in-out}
+@keyframes brace{30%{translate:-2% 0;rotate:2deg}68%{translate:3% 1%;rotate:-4deg}}
+@keyframes drawLoop{0%,100%{translate:0 0}25%{translate:-6% 5%;rotate:-8deg}53%{translate:-2% -2%;rotate:8deg}76%{translate:7% -3%;rotate:13deg}}
+.chapter .bench .needles.tech1 i:last-child{animation-iteration-count:2;animation-duration:calc(var(--period,1040ms) / 2)}
+.chapter .bench .needles.tech2 i:last-child{scale:1.07}
+.chapter .bench .needles.tech3 i:first-child{translate:0 -4%}
+.chapter .tidy .spot{position:absolute;width:11%;height:12%;bottom:auto;transform:none;padding:0;background:none}
+.spot i{aspect-ratio:1;position:absolute;background:#bb9681;border-radius:50%;box-shadow:1px 1px 3px #361622}
+.spot:hover i{background:#f9dbad}
+.tidy strong{position:absolute;bottom:3%;left:4%;font-size:.9em}
+.tidy.sweep2:not(.moving) .basket{pointer-events:none}
+.dustBrush,.collectHand{position:absolute;aspect-ratio:1;width:25%;background:url(assets/props.png) 100% 0/300% 200%;pointer-events:none;transform-origin:90% 12%;margin-left:-7%;margin-top:-18%}
+.collectHand{background-image:url(assets/characters/tools.png);background-size:300% 100%;margin-top:-3%;margin-left:-11%}
+@media(max-aspect-ratio:1/1){.chapter .saying .word{font-size:.94em}.chapter .woolbox{width:21vw}.stitchMap{top:64%;font-size:11px}.chapter .hasChart .spare{display:none}.chapter .finish button{font-size:14px}.chapter .wood span{font-size:5vw}}
+
+#deskFront,#deskFront>div{position:absolute;inset:0;pointer-events:none}
+#deskFront{clip-path:polygon(0 72%,25% 68%,39% 75%,52% 80%,68% 85%,80% 89%,85% 95%,85% 100%,0 100%)}
+#deskFront img{position:absolute;width:100%;height:100%}
+.chapter .passing{left:50%;bottom:29%}
+.chapter .passing.scarf{left:50%;bottom:27%}
+.chapter .palms{top:39%;left:6%;width:145%}
+@keyframes give{0%{translate:11vw 45vh;scale:1.32}56%,64%{translate:0 4vh;rotate:-5deg}86%,100%{translate:0 0;rotate:0deg}}
+.chapter .part-board .saying{line-height:1.4}
+.chapter .woolbox{z-index:3;pointer-events:none}
+.chapter .woolbox .skeinBall{clip-path:circle(46%)}
+.chapter .bench .needles i:last-child{transform:rotate(14deg)}
+.chapter .bench .needles i:first-child{transform:rotate(39deg)}
+.chapter .bench .needles{bottom:0}
+.chapter.part-board .finish{bottom:1.2%;left:72%;font-size:.96em}
+.chapter.part-board .finish button+button{font-size:.96em}
+.chapter .bench .needles.tech3 i:first-child{translate:0 -2%}
+.chapter .bench .needles.tech2 i:last-child{scale:1.025}
+.chapter .woolbox i{position:relative}
+.chapter .plans{z-index:4}
+@media(max-aspect-ratio:1/1){.chapter.part-board .finish{left:50%;bottom:3%}.chapter .bench .needles{bottom:12%}}
+
+#game[data-scene=knit] #background{background-image:url(assets/backgrounds/table-clear.png)}
+#app.chapter.part-board{background:transparent}
+.chapter .woolbox{filter:drop-shadow(.2vw .6vw .35vw #240f18aa)}
+.chapter .woolbox .skeinBall,.carry .skeinBall,.caseBox .skeinBall{clip-path:circle(46%);background:#151217 url(assets/props/yarn-cream.webp) center/cover no-repeat;filter:grayscale(1) brightness(.235) contrast(1.07)}
+.chapter .woolbox .skeinBall:before,.chapter .woolbox .skeinBall:after,.chapter .spare .item1{display:none}
+.chapter .spare{left:81.3%;top:58%;height:28%;width:11.5%;transform:none;display:grid;place-content:center;grid-template-columns:repeat(2,48%);gap:.1vw}
+.chapter .spare .savedYarn{position:static;display:block;width:100%;aspect-ratio:1;background-size:contain;filter:drop-shadow(0 .25vw .14vw #301222);rotate:15deg}
+.chapter .spare .savedYarn:nth-child(2n){rotate:-21deg}
+.chapter .spare span{position:absolute;width:150%;left:-25%;bottom:-27%}
+.chapter .scissorRest,.chapter .hasChart .scissorRest{top:34%;left:78%;width:18%;height:21%}
+.chapter .scissorRest img{width:100%;height:100%;max-height:21vh;rotate:33deg;filter:drop-shadow(.05vw .24vw .08vw #210c1ad9)}
+.chapter .saying .word{line-height:1.35}
+.chapter .plans:not(.fixedPlan){background:#23131fa8}
+.chapter .bench .needles i,.chapter .bench .needles i:last-child,.cutHand,.chapter .palms,.carry .prop,.collectHand{background-image:url(assets/hands.png);background-repeat:no-repeat;background-size:300% 200%;overflow:visible}
+.chapter .bench .needles i:first-child{background-position:0 100%}
+.chapter .bench .needles i:last-child{background-position:50% 100%}
+.chapter .palms,.carry .prop,.collectHand{background-position:0 0;scale:1}
+.chapter .palms{width:24vw;left:32%;top:6%}
+.carry .prop{top:12%;left:47%}
+.collectHand{margin-left:-6%;margin-top:-8%}
+.chapter .bench .needles i:after,.cutHand:after,.chapter .palms:after,.carry .prop:after,.collectHand:after{
+ content:'';position:absolute;left:58%;top:95%;width:42%;height:120vh;transform-origin:50% 0;rotate:-14deg;border-radius:8% 9% 0 0;
+ background:linear-gradient(90deg,#48242ac9,transparent 30%,#ffcd6338 46%,transparent 60%,#49222c96),
+ repeating-linear-gradient(86deg,#8d4625 0 3%,#c27733 4% 9%,#f2ac48 10% 12%,#ae5e25 13% 15%);
+ box-shadow:inset 2px 0 #69321f,inset -2px 0 #69321f
+}
+.chapter .bench .needles i:first-child:after{left:1%;top:95%;width:34%;rotate:-2deg}
+.chapter .bench .needles i:last-child:after{left:64%;width:34%;rotate:-30deg}
+.chapter .cutHand:after{left:65%;top:94%;width:34%;rotate:-34deg}
+.chapter .bench .needles i:after{height:80vh}
+.chapter .bench .needles{z-index:5}
+.chapter .bench .cutHand{z-index:6}
+.chapter .bench .cutHand:after{height:100vh}
+.chapter .wood span,.chapter .green .rig span{font:500 clamp(14px,1.94vw,34px)/1.3 Pretendard,sans-serif;letter-spacing:.06em;color:#ffe2ae;text-shadow:1px 2px #391923;transform:rotate(-3deg) skewX(-3deg)}
+.chapter .tidy button.pile{background:transparent url(assets/hands.png) 100% 0/300% 200% no-repeat;width:min(12vw,18vh);height:auto;aspect-ratio:1;filter:brightness(.81) drop-shadow(2px 3px 3px #2a0d19aa)}
+.pile i{display:none}
+.chapter .tidy button.pile:nth-child(even){scale:.78;rotate:13deg}
+.chapter .tidy button.pile:nth-child(3n){scale:.68;rotate:-8deg}
+.pencil{position:absolute;top:29%;left:85%;width:23%;aspect-ratio:1;background:url(assets/hands.png) 50% 0/300% 200% no-repeat;rotate:-33deg;filter:drop-shadow(2px 4px 2px #27132399)}
+.chapter.seating .toChair,.chapter .exitWalk{width:150vh;height:150vh;left:calc(58% - 75vh);top:-4vh;bottom:auto}
+.seating .toChair{animation:arriveTorso 1.9s both,walkFrames .63s steps(1,end) infinite}
+@keyframes arriveTorso{0%{translate:28vw 0}50%{translate:2vw -2vh}75%{translate:-2vw 4vh;opacity:1}100%{translate:-2vw 14vh;opacity:0}}
+.chapter .exitWalk{animation:departTorso 2.6s 1.25s both,walkFrames .65s steps(1,end) infinite}
+@keyframes departTorso{0%{opacity:0;translate:-2vw 6vh}21%{opacity:1;translate:4vw 0}74%{translate:30vw -2vh;opacity:1}100%{translate:51vw 0;opacity:0}}
+.chapter.seating .toChair,.chapter .exitWalk{clip-path:none}
+.chapter.seating .toChair{clip-path:none}
+#deskFront{z-index:3}
+.chapter .present .passing{animation:offerItem 1.65s both}
+@keyframes offerItem{0%{translate:6vw 42vh}70%{translate:-1vw 4vh;scale:1}95%{translate:0 4vh;scale:.72}100%{translate:0 4vh;scale:.63}}
+.chapter .present .palms{animation:releaseNow 1.65s both}
+@keyframes releaseNow{0%,63%{translate:0 0}100%{translate:14vw 67vh}}
+@media(max-aspect-ratio:1/1){.chapter .spare{display:grid}.chapter .bench .needles{width:46vw;height:27vw;bottom:6%}.chapter .wood span,.chapter .green .rig span{font-size:4vw}}
+
+.chapter .receiver.pose5,.chapter .rising.pose5{translate:5.1% 0}
+.chapter .present .palms{left:calc(50% - 4.5vw);top:calc(50% - 6.8vw)}
+.chapter .bench .needles i:after,.cutHand:after,.chapter .palms:after,.carry .prop:after,.collectHand:after{
+ background:linear-gradient(90deg,#4b1b19ad,transparent 37%,#ffe09f20 51%,#5c251a70),
+ url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='14' viewBox='0 0 12 14'%3E%3Crect width='12' height='14' fill='%23b15d23'/%3E%3Cpath stroke='%23e3943c' stroke-width='4' fill='none' d='M1 -3L6 3L11 -3M1 4L6 10L11 4M1 11L6 17L11 11'/%3E%3Cpath stroke='%23ffcc75' stroke-width='1' fill='none' d='M2 4L5 8M2 11L5 15M7 2L10 -1'/%3E%3C/svg%3E") repeat;
+ background-size:auto,17% auto;border-radius:0;top:91%
+}
+.carry .prop:after,.chapter .palms:after,.collectHand:after{left:56%;width:44%;top:93%;rotate:-15deg}
+.chapter .bench .needles i:first-child:after{left:0;top:93%;width:35%}
+.chapter .bench .needles i:last-child:after{left:64%;top:94%;width:36%}
+.chapter .scissorRest img{scale:-1 1;rotate:-23deg}
+.chapter .bench .needles{pointer-events:none}
+.chapter .putDown .needles,.chapter .putDown .saying,.chapter .putDown .plans{visibility:hidden}
+.chapter .takingNeedles .needles{animation:takePair .75s ease-out both}
+@keyframes takePair{from{translate:0 65vh}to{translate:0 0}}
+.chapter .bench .needles{z-index:3}
+.chapter .readout{pointer-events:none}
+.chapter .saying{z-index:5}
+.chapter .pencil{display:none}
+.chapter .woolbox .skeinBall{position:relative;z-index:4}
+
+/* Table stays between the seated visitor and the player. */
+#deskFront{z-index:3;clip-path:polygon(0 72%,24% 67%,38% 74%,53% 78.5%,66% 83%,76% 86.5%,82% 90%,85% 94%,85% 100%,0 100%)}
+.chapter .rpg{z-index:7}
+.chapter .guest{bottom:1.2%;left:calc(56% - min(30.5vw,45vh))}
+.chapter .guest.receiver.pose5{translate:5.1% 0}
+.chapter .rising.pose5{translate:0 0;left:calc(56% - min(30.5vw,45vh) + min(3vw,4.5vh))}
+.chapter .pour,.chapter .present .passing{z-index:6}
+.chapter .bench .needles i:after,.cutHand:after,.chapter .palms:after,.carry .prop:after,.collectHand:after{display:none}
+.chapter .bench .needles{inset:0;transform:none;width:100%;height:100%;--arm:min(26vw,40vh)}
+.chapter .bench .needles i,.chapter .bench .needles i:last-child,.chapter .cutHand,.chapter .palms,.chapter .collectHand{
+ background-image:url(assets/arms.png);background-size:400% 100%;background-repeat:no-repeat;aspect-ratio:1/2;
+ width:var(--arm,min(26vw,40vh));height:auto;position:absolute;filter:drop-shadow(.16vw .4vw .24vw #29121e55);pointer-events:none
+}
+.chapter .bench .needles i:first-child{left:calc(50% - var(--arm)*.93);top:calc(70% - var(--arm)*.30);bottom:auto;transform:none;transform-origin:95% 15%;background-position:0 0}
+.chapter .bench .needles i:last-child{left:calc(50% - var(--arm)*.36);top:calc(70% - var(--arm)*.095);bottom:auto;transform:rotate(-12deg);transform-origin:36% 4.75%;background-position:33.3333% 0}
+.chapter .bench .needles i{clip-path:inset(0 .3% 0 0)}
+.chapter .cutHand{left:45%;top:calc(70% - min(8vw,12vh));background-position:66.6667% 0;animation:snipArm 2.12s both}
+@keyframes snipArm{0%,100%{opacity:0;translate:60vw 12vh}17%,82%{opacity:1;translate:35vw -27vh;rotate:3deg}43%{translate:0 0}51%{translate:-1vw 0;rotate:-4deg}57%{translate:0 0}}
+.chapter .bench.cutting .needles i:last-child{animation:releaseNeedle 2.12s both}
+@keyframes releaseNeedle{0%,100%{translate:0 0}14%,86%{translate:9vw 49vh}}
+.chapter .bench .needles.loop i:first-child{animation:steadyNeedle var(--period,1040ms) ease-in-out}
+.chapter .bench .needles.loop i:last-child{animation:turnNeedle var(--period,1040ms) ease-in-out}
+@keyframes steadyNeedle{38%{translate:-1.4% -.45%;rotate:2deg}72%{translate:1.6% .6%;rotate:-2deg}}
+@keyframes turnNeedle{25%{translate:-3% 1.6%;rotate:-6deg}49%{translate:-5% -.7%;rotate:6deg}74%{translate:2% -1%;rotate:3deg}}
+.chapter .collectHand{background-position:100% 0;margin:0;translate:-47% -12%;width:max(29vw,46vh)}
+.chapter .present .passing{width:min(15vw,24vh);bottom:auto;top:67%;left:50%;transform:translate(-50%,-50%);animation:passToGuest 2.85s both}
+.chapter .present .passing.scarf{width:min(21vw,33vh)}
+.chapter .present .passing canvas{position:relative;display:block;z-index:1;filter:drop-shadow(0 .5vh .4vh #35132477);transition:opacity .12s}
+.chapter .present .palms{background-position:100% 0;left:50%;top:50%;transform:translate(-41%,-14%) rotate(-8deg);transform-origin:43% 14%;animation:pullAway 2.85s both}
+@keyframes passToGuest{0%{translate:8vw 49vh}44%{translate:2vw 5vh}61%,100%{translate:0 0}}
+@keyframes pullAway{0%,62%{translate:0 0}70%{translate:1vw 3vh}100%{translate:12vw 52vh}}
+.chapter .receiver.pose3{animation:receiveGift 1.94s both}
+@keyframes receiveGift{0%{translate:4% 1%}72%{translate:0 0}100%{translate:1% -1%}}
+@media(max-aspect-ratio:1/1){.chapter .guest{left:0;bottom:9%}.chapter .present .passing{top:64%;width:24vw}.chapter .bench .needles{--arm:32vw}}

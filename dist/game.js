@@ -16,7 +16,7 @@ const notes=[
 function load(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}}
 function save(key,value){try{localStorage.setItem(key,JSON.stringify(value))}catch{}}
 function fresh(day=1,score=70,previous=''){
- return {screen:'title',day,score,previous,step:0,phase:'talk',reply:'',drink:'',identified:false,pattern:0,scars:0,scissors:4,page:0,locked:false,yarn:0,wrong:[],stock:Array(6).fill(0),stitches:[],scraps:0,active:0,outcome:'',turns:0,heard:0,auto:false}
+ return {screen:'title',day,score,previous,step:0,phase:'talk',reply:'',drink:'',identified:false,pattern:0,scars:0,dust:[],picked:[],clean:2,col:0,scissors:4,page:0,locked:false,yarn:0,wrong:[],stock:Array(6).fill(0),stitches:[],scraps:0,active:0,outcome:'',turns:0,heard:0,auto:false}
 }
 let state=fresh(),sound=load('sayeon-audio',true),frame=0,epoch=0,roadAbort;
 const sum=()=>state.stock.reduce((a,b)=>a+b,0),pattern=()=>PATTERNS[state.pattern];
@@ -31,17 +31,21 @@ function stage(scene){
  const host=$('#game');host.hidden=!scene;host.dataset.scene=scene||'off';host.dataset.screen=state.screen;
  host.classList.toggle('admitting',state.screen==='entry');
  lib.paintScene({scene:scene||'off'});
- lib.soundEnabled(sound,false);lib.music(['box','board','work','book'].includes(state.screen)?'work':['entry','tea','talk','report','gift','thanks'].includes(state.screen)?'room':'');
+ lib.soundEnabled(sound,false);lib.music(state.screen,state.outcome);
  lib.rainAtDoor(['arrival','return','entry','lock'].includes(state.screen))
 }
 function render(){
+ renderScene();
+ if(['tea','talk','gift','thanks','failure'].includes(state.screen))foreground()
+}
+function renderScene(){
  epoch++;cancelAnimationFrame(frame);roadAbort?.abort();roadAbort=null;
  const s=state.screen;
  app.className='chapter part-'+s;document.body.dataset.part=s;
  stage(({title:'title',inside:'open',entry:'open',tea:'parlor',talk:'parlor',report:'sample',box:'desk',board:'knit',work:'knit',book:'sample',gift:'parlor',thanks:'parlor',leave:'parlor',clean:'parlor',lock:'open',night:'sample',failure:'parlor'})[s]);
  if(s==='title'){
   const resume=load('sayeon-next',null);
-  app.innerHTML='<main class="start"><h1>사연<span>(絲緣)</span> 있음</h1>'+btn('start','새 이야기')+(resume?btn('resume',resume.day+'일차 이어하기'):'')+btn('settings','설정 · 작품 수첩')+'</main>';return
+  app.innerHTML='<main class="start"><h1>사연 있음,</h1>'+btn('start','새 이야기')+(resume?btn('resume',resume.day+'일차 이어하기'):'')+btn('settings','설정 · 작품 수첩')+'</main>';return
  }
  if(s==='arrival'||s==='return'){road(s==='return');return}
  const head=banner();
@@ -55,7 +59,7 @@ function render(){
   if(entry){
    later(1600,()=>lib.cue('bell'));
    later(2700,()=>lib.cue('step'));later(3240,()=>lib.cue('step'));
-   later(4140,()=>{stage('parlor');app.classList.add('seating')});
+   later(4140,()=>{stage('parlor');app.classList.add('seating');foreground()});
    later(6050,()=>go('tea'))
   }
   return
@@ -71,16 +75,29 @@ function render(){
  if(s==='work'){finalWork();return}
  if(s==='gift'||s==='thanks'){
   const done=s==='thanks';
-  app.innerHTML=head+'<div class="present">'+guest(done?5:3,'receiver')+(done?guest(4,'shade'):'')+'<div class="passing '+pattern().type+'"><canvas id="present" width="320" height="240"></canvas><div class="palms"></div></div></div>'+
-   (done?'<section class="rpg endingline"><div><em>한으뜸</em><p>감사합니다.</p><small>으뜸 씨는 선물을 두 손으로 받아 한참 들여다보았다.</small></div>'+btn('bye','배웅하기')+'</section>':'');
-  const c=$('#present');if(state.pattern===4)lib.paintScarf(c,state.stitches[0],'wave','gift',state.stitches);else drawPattern(c,pattern().type,state.stitches,false);
-  if(!done){later(1180,()=>{$('.receiver').className='guest pose4 receiver'});later(2050,()=>go('thanks'))}return
+  app.innerHTML=head+'<div class="present">'+guest(done?4:3,'receiver')+(done?'':'<div class="passing '+pattern().type+'"><canvas id="present" width="320" height="240"></canvas><div class="palms"></div></div>')+'</div>'+
+   (done?'<section class="rpg endingline"><div><em>한으뜸</em><p>감사합니다.</p><small>으뜸 씨는 두 손을 한동안 모은 채 가만히 계셨다.</small></div>'+btn('bye','배웅하기')+'</section>':'');
+  const c=$('#present');if(c&&state.pattern===4)lib.paintScarf(c,state.stitches[0],'wave','gift',state.stitches);else if(c)drawPattern(c,pattern().type,state.stitches,false);
+  if(done)later(1050,()=>{const el=$('.receiver');if(el)el.className='guest pose5 receiver litFace'});if(!done){later(1930,()=>{$('#present')?.remove?.();$('.receiver').className='guest pose4 receiver'});later(2940,()=>go('thanks'))}return
  }
  if(s==='failure'){
-  app.innerHTML=head+guest(0)+'<section class="rpg"><div><em>주인</em><p>오늘은 더 이상 작업이 어려울 것 같아요. 죄송합니다. 내일 다시 와 주실래요?</p><small>평판 −10</small></div>'+btn('bye','배웅하기')+'</section>';return
+  app.innerHTML=head+guest(0)+'<section class="rpg"><div><em>주인</em><p>오늘은 더 이상 작업이 어려울 것 같아요. 죄송합니다. 내일 다시 와 주실래요?</p><small>가게 평판 −10</small></div>'+btn('bye','배웅하기')+'</section>';return
  }
- if(s==='leave'){app.innerHTML=head+'<div class="depart"></div>';later(1500,()=>lib.cue('bell'));later(2250,()=>go('clean'));return}
+ if(s==='leave'){
+  const shown=state.outcome==='gift';
+  app.innerHTML=head+guest(shown?5:0,'rising')+'<div class="exitWalk '+(shown?'lit':'')+'"></div>';
+  foreground();later(1640,()=>lib.cue('step'));later(2190,()=>lib.cue('step'));later(3040,()=>lib.cue('bell'));later(3970,()=>go('clean'));return
+ }
  if(s==='clean'){tidy();return}
+}
+function foreground(){
+ const art=$('#art');
+ if(!art?.cloneNode||$('#deskFront'))return;
+ const front=art.cloneNode(true);
+ front.id='deskFront';
+ front.querySelectorAll('canvas,#characters').forEach(el=>el.remove());
+ front.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));
+ app.appendChild(front)
 }
 function talk(head){
  const b=STORY[state.step],speaking=!!state.reply;
@@ -88,14 +105,13 @@ function talk(head){
  app.innerHTML=head+(state.step===2&&!speaking?'<div class="memoryPhoto" role="img" aria-label="목도리를 두른 딸의 입학식 사진"></div>':'')+guest(1,'drinking')+'<section class="rpg"><div><em>'+(state.identified?'한으뜸':'손님')+'</em><p>'+(speaking?state.reply:lines)+'</p></div><nav>'+(speaking?btn('talkNext','계속 듣기'):b.choices.map((a,i)=>btn('talkChoice',esc(a[0]),i)).join(''))+'</nav></section>';
 }
 function profile(){
- return '<dl><dt>이름</dt><dd>'+(state.identified?'한으뜸':'??')+'</dd><dt>나이</dt><dd>'+(state.identified?'49세':'??')+'</dd><dt>가족</dt><dd>'+(state.step>=5?'남편, 대학에 입학한 딸':state.step>=3?'대학에 입학한 딸':'미상')+'</dd><dt>직업</dt><dd>미상</dd></dl>'
+ return '<dl><dt>이름</dt><dd>'+(state.identified?'한으뜸':'??')+'</dd><dt>나이</dt><dd>'+(state.identified?'49세':'??')+'</dd></dl>'
 }
 function pages(s){
  const night=false,report=s==='report';
- const left=
- ['한으뜸   ·   49세',['가족','대학생 딸'+(report?'':', 남편')],['직업','미상']];
+ const left=report?['한으뜸   ·   49세']:['한으뜸   ·   49세',['완성 작품',pattern().name]];
  const right=report?['첫 만남','비가 그치길 기다리다 가게에 들어오셨다.','실을 보다가 딸의 입학식 사진을 꺼내 보여 주셨다.','딸이 기숙사로 떠난 뒤에도 저녁이면 쌀을 세 컵씩 씻는다고 하셨다.']:
- night?['으뜸 씨에게 들은 이야기',...notes.slice(0,state.heard)]:['으뜸 씨의 말','“뜨개질도, 그 좋아하던 영화도 영 재미가 없어요.”','“낮에 두세 시간씩 또 자요.”','“팔다리가 어찌나 무거운지 몰라요.”','“지금은 잠깐 마음이 가벼워졌어요.”'];
+ ['으뜸 씨의 말',['“영 재미가 없어요.”','흥미가 줄었나?'],['“낮에 또 자요.”','잠이 많아짐?'],['“또 먹고 싶어요.”','식욕이 늘었나?'],['“팔다리가 무거워요.”','몸이 무거움?'],['“날 싫어하나 싶으면…”','거절이 두려움?'],['“마음이 가벼워졌어요.”','좋은 소식에 웃음?']];
  app.innerHTML='<canvas class="journal" width="1920" height="1080" role="img" aria-label="'+esc([...left,...right].join(' '))+'"></canvas><nav class="page-actions">'+(night?btn('tomorrow','다음 날 출근')+btn('home','처음으로'):report?btn('box','실 상자 열기'):btn('work','뜨개판으로 돌아가기'))+'</nav>';
  const canvas=$('.journal');
  if(!canvas.getContext||typeof Image==='undefined')return;
@@ -119,6 +135,15 @@ function pages(s){
   c.strokeRect(0,169,228,28*(left.length-1));
   page(536,138,.47);
   ink(right[0],2,0,17,186);rule(10,187);
+  if(!report){
+   right.slice(1).forEach(([quote,note],i)=>{
+    const y=20+i*35;
+    c.fillStyle='#302b28';ink(quote,1,y+7,12.5,176);
+    c.strokeStyle='#29241edb';c.lineWidth=.84;
+    c.beginPath();c.ellipse(121,y+18,54,10,-.038,0,Math.PI*2.08);c.stroke();
+    c.fillStyle='#161514';c.font='17px Memo, Pretendard';c.textAlign='center';c.fillText(note,121,y+23,97);c.textAlign='left'
+   });return
+  }
   for(let size=15;size>=9;size-=.25){
    c.font='500 '+size+'px Pretendard, sans-serif';
    let rows=[],y=29;
@@ -135,59 +160,109 @@ function pages(s){
    break
   }
  }
- portrait.onload=draw;draw();document.fonts.ready.then(draw)
+ portrait.onload=draw;draw();document.fonts.load('17px Memo').then(draw);document.fonts.ready.then(draw)
 }
 function prop(i){return '<i class="prop item'+i+'"></i>'}
 function slot(v){return ('◉'.repeat(Math.floor(v/5))+(v%5?' '+v%5+'코':''))||'0코'}
 const wool=i=>'<i class="skeinBall ball'+i+'"></i>';
 const parts=[['첫 꽃잎','두 번째 꽃잎','세 번째 꽃잎','마지막 꽃잎'],['꽃잎 안쪽','꽃잎 바깥쪽'],['바닥','몸통','입구'],['머리','양팔','배','발'],['첫 단','가운데 무늬','끝단']];
 function meter(score){
- return '<span class="reputation" aria-label="가게 평판 '+score+'점">평판　'+Array.from({length:10},(_,j)=>'<i style="--level:'+Math.max(0,Math.min(100,(score-j*10)*10))+'%"></i>').join('')+'</span>'
-}
-function liftBall(i){
- state.yarn=i;state.busy=true;
- const source=document.querySelectorAll('.caseBox button')[i];
- function place(){state.phase='search';state.busy=false;go('board')}
- if(!source||reduced){place();return}
- const r=source.firstElementChild.getBoundingClientRect();
- const carry=document.createElement('div');carry.className='carry';
- carry.innerHTML=wool(i)+prop(2);document.body.appendChild(carry);
- Object.assign(carry.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px'});
- const dx=innerWidth*.12-r.left-r.width/2,dy=innerHeight*.24-r.top-r.height/2;
- const ratio=Math.min(innerWidth*.14,innerHeight*.24)/r.width;
- const hand=carry.lastElementChild;
- hand.animate([{transform:'translate(16vw,65vh)'},{transform:'translate(0,0)',offset:.19},{transform:'translate(0,0)',offset:.8},{transform:'translate(2vw,95vh)'}],{duration:1740,fill:'both',easing:'ease-in-out'});
- source.style.opacity=0;
- carry.animate([{transform:'none',offset:0},{transform:'none',offset:.16},{transform:'translate(0,-3vh) scale(1.18)',offset:.34},{transform:'translate('+dx+'px,'+dy+'px) scale('+ratio+')',offset:.84}],{duration:1740,fill:'forwards',easing:'ease-in-out'});
- $('.caseBox').classList.add('picking');
- later(840,()=>{place();state.busy=true;$('.woolbox').style.visibility='hidden';
-  later(900,()=>{carry.remove();$('.woolbox').style.visibility='';state.busy=false})
- })
+ return '<span class="reputation" aria-label="가게 평판 '+score+'점">가게 평판　'+Array.from({length:10},(_,j)=>'<i style="--level:'+Math.max(0,Math.min(100,(score-j*10)*10))+'%"></i>').join('')+'</span>'
 }
 function collection(){
- app.innerHTML=banner()+'<main class="caseBox"><p>저희는 손님의 상황에 맞춰서 실을 선택해 드립니다.</p><div>'+Array.from({length:6},(_,i)=>btn('yarn',wool(i)+'<span class="sr">실뭉치 '+(i+1)+'</span>',i)).join('')+'</div><p>실뭉치를 눌러 꺼내 주세요.</p></main>'
+ app.innerHTML=banner()+'<main class="caseBox"><div>'+Array.from({length:6},(_,i)=>'<span>'+wool(i)+'</span>').join('')+'</div>'+btn('yarn','뜨개판 펼치기')+'</main>'
+}
+// A chart row consumes one length of yarn. Each cell is an individual stitch.
+const forms={
+ blossom:[['꽃잎 1',[3,5,5,3]],['꽃잎 2',[3,5,5,3]],['꽃잎 3',[3,5,5,3]],['꽃잎 4',[3,5,5,3]],['꽃잎 5',[3,5,5,3]],['꽃술',[2,4,4,2]]],
+ cub:[['얼굴',[5,7,9,11,11,11,11,11,11,9,7,5]],['왼쪽 귀',[3,5,5,3]],['오른쪽 귀',[3,5,5,3]],['주둥이',[3,5,5,3]]]
+};
+function rowInfo(){
+ let n=state.stitches.length;
+ for(const [label,rows] of forms[pattern().type]||[]){
+  if(n>=rows.length){n-=rows.length;continue}
+  const width=rows[n],prev=rows[n-1]||width,edge=state.col===0||state.col===width-1;
+  const op=n===rows.length-1?'코막음':edge&&prev<width?'늘려뜨기':edge&&prev>width?'줄임뜨기':'겉뜨기';
+  return {label,rows,index:n,width,op}
+ }
+}
+function chartView(info){
+ if(!info)return '';
+ const {rows,label,index,op,width}=info;
+ const grid=rows.map((count,j)=>'<div>'+Array.from({length:count},(_,i)=>{
+  const done=j<index||j===index&&(index%2?count-i<=state.col:i<state.col);
+  return '<i class="'+(done?'filled':j===index?'current':'')+'"></i>'
+ }).join('')+'</div>').reverse().join('');
+ return '<section class="stitchMap"><b>'+label+' · '+(index+1)+'단</b>'+grid+'<small>'+op+'　'+(state.col+1)+' / '+width+'코</small></section>'
+}
+function fabric(info){
+ const canvas=$('#rowFabric');if(!canvas||!info)return;
+ const c=canvas.getContext('2d');c.clearRect(0,0,320,200);
+ const {rows,index}=info;
+ const size=Math.min(24,182/rows.length);
+ for(let j=0;j<=index;j++){
+  const col=YARNS[j===index?state.active:state.stitches[state.stitches.length-index+j]];
+  const width=rows[j];
+  for(let i=0;i<width;i++){
+   if(j===index&&(j%2?width-1-i:i)>=state.col)continue;
+   const x=160+(i-width/2)*size,y=184-(index-j)*size*.78;
+   c.lineCap='round';
+   for(const [weight,color] of [[.54,col.dark],[.35,col.color]]){
+    c.strokeStyle=color;c.lineWidth=size*weight;
+    c.beginPath();c.moveTo(x+.16*size,y-.65*size);c.lineTo(x+.5*size,y);c.lineTo(x+.84*size,y-.65*size);c.stroke()
+   }
+  }
+ }
+}
+function decoration(x,type,stitches){
+ const flower=type==='blossom';
+ function disk(cx,cy,rx,ry,base,rows,shade){
+  if(stitches.length<=base)return;
+  const n=Math.min(rows,stitches.length-base);
+  x.save();x.beginPath();x.ellipse(cx,cy,rx,ry,0,0,Math.PI*2);x.clip();
+  for(let j=0;j<n;j++){
+   const palette=YARNS[stitches[base+j]],y=cy+ry-(j+1)*2*ry/rows;
+   x.fillStyle=shade||palette.color;x.fillRect(cx-rx,y,rx*2,ry*2/rows+1);
+   for(let py=y;py<y+2*ry/rows;py+=4)for(let px=cx-rx;px<cx+rx;px+=5){
+    x.strokeStyle='#4b263680';x.beginPath();x.moveTo(px,py);x.lineTo(px+2,py+3);x.lineTo(px+4,py);x.stroke()
+   }
+  }
+  x.restore()
+ }
+ if(flower){
+  for(let i=0;i<5;i++){
+   const a=i*Math.PI*2/5-Math.PI/2;
+   disk(80+32*Math.cos(a),60+32*Math.sin(a),21,22,i*4,4)
+  }
+  disk(80,60,16,16,20,4,'#dfac50')
+ }else{
+  disk(46,28,17,17,12,4);disk(114,28,17,17,16,4);disk(80,62,41,41,0,12);
+  disk(80,75,18,13,20,4,'#efce9e');
+  if(stitches.length>=12)for(const xx of [64,96])pixelCircle(x,xx,56,3,'#462332');
+  if(stitches.length===24){pixelCircle(x,80,72,4,'#462332');line(x,80,75,75,80,'#462332');line(x,80,75,85,80,'#462332')}
+ }
 }
 function target(){return Math.min(state.stitches.length+sum(),Math.round(pattern().slots*(state.step-2)/6))}
 function board(head){
  const b=STORY[state.step],work=state.phase==='knitting',ready=state.phase==='reply',n=state.stitches.length;
- const names=parts[state.pattern],part=names[Math.min(names.length-1,Math.floor(n*names.length/pattern().slots))];
+ const info=rowInfo(),names=parts[state.pattern]||[],part=info?.label||(names.length?names[Math.min(names.length-1,Math.floor(n*names.length/pattern().slots))]:'장식 완성');
  const choices=b.choices.map((a,i)=>btn('answer',esc(a[0]),i)).join('');
  let copy='';
- if(!state.locked)copy='<p>어떤 선물을 뜰까요?</p><small>왼쪽에서 도안을 골라 주세요.<br>실 한 뭉치로 다섯 코를 뜰 수 있어요.</small>';
- else if(state.phase==='search')copy='<small>실마리를 찾아주세요.</small><p>'+b.lines.map((l,i)=>state.wrong.includes(i)?'<s>'+esc(l)+'</s>':btn('clue',esc(l),i,'word')).join(' ')+'</p>';
- else if(state.phase==='answer')copy='<small>판단을 잠시 미루고 으뜸 씨의 말에 귀 기울여 보세요.</small><p>'+b.question+'</p><nav>'+choices+'</nav>';
- else if(work||ready)copy='<p>'+state.reply+'</p>';
+ if(!state.locked)copy='<p>어떤 선물을 뜰까요?</p><small>왼쪽에서 도안을 골라 주세요.<br>실 한 뭉치로 다섯 코, 장식은 다섯 단을 떠요.</small>';
+ else if(state.phase==='search')copy='<small>한으뜸　·　실마리를 찾아주세요.</small><p>'+b.lines.map((l,i)=>state.wrong.includes(i)?'<s>'+esc(l)+'</s>':btn('clue',esc(l),i,'word')).join(' ')+'</p>';
+ else if(state.phase==='answer')copy='<small>한으뜸</small><p>'+b.question+'</p><nav><small>주인</small>'+choices+'</nav>';
+ else if(work||ready)copy='<small>한으뜸</small><p>'+state.reply+'</p>';
  else copy='<p>'+(state.phase==='gray'?'다른 구절에 실마리가 있는 것 같다.':state.reply)+'</p><small>가위로 실을 정리하고 다시 들어 보세요.</small>'+btn('cut',state.scissors?'✂ '+(state.phase==='gray'?'회색 실 자르기':'엉킨 실 잘라내기'):'오늘 작업 마치기');
- const plans=PATTERNS.map((p,i)=>state.locked&&state.pattern!==i||!state.locked&&(i<state.page||i>=state.page+3)?'':'<button class="plan" data-action="plan" data-i="'+i+'" '+(state.locked?'disabled':'')+'><canvas width="128" height="96"></canvas><span>'+p.name+'<small>'+slot(p.slots)+'</small></span></button>').join('');
+ const plans=PATTERNS.map((p,i)=>state.locked&&state.pattern!==i||!state.locked&&(i<state.page||i>=state.page+3)?'':'<button class="plan" data-action="plan" data-i="'+i+'" '+(state.locked?'disabled':'')+'><canvas width="128" height="96"></canvas><span>'+p.name+'<small>'+(forms[p.type]?'24단 · 실 5뭉치':slot(p.slots))+'</small></span></button>').join('');
  const arrow=(d)=>btn('page','<svg width="32" height="15" viewBox="0 0 16 8" aria-label="'+(d<0?'이전':'다음')+' 도안"><path fill="#ffd391" d="M0 0h4v2h2v2h4V2h2V0h4v2h-2v2h-2v2h-2v2H6V6H4V4H2V2H0Z"/></svg>',d,'turnPage');
- const prompt=work?btn('stitch','한 코 뜨기　'+(n+1)+' / '+target()):ready?btn('more',state.step===8?'작품 완성 · 수첩 펼치기':'계속 듣기'):'';
- app.innerHTML=head+'<aside class="plans '+(state.locked?'fixedPlan':'')+'">'+(!state.locked&&state.page?arrow(-1):'')+plans+(!state.locked&&state.page<2?arrow(1):'')+(state.locked?'<strong>'+part+'　'+n+'/'+pattern().slots+'코</strong><progress max="'+pattern().slots+'" value="'+n+'"></progress>':'')+'</aside><section class="bench">'+
- '<div class="scissorRest"><img src="assets/props/scissors.webp" alt=""></div><div class="woolbox">'+wool(state.yarn)+'</div><div class="spare">'+prop(1)+'<span>자투리 '+state.scraps+'</span></div>'+
+ const prompt=work&&info?btn('stitch',info.op+' · 한 코')+btn('row','한 단 이어 뜨기'):work?btn('stitch','한 코 뜨기　'+(n+1)+' / '+target()):ready?btn('more',state.step===8?'작품 완성 · 수첩 펼치기':'계속 듣기'):'';
+ app.innerHTML=head+'<aside class="plans '+(state.locked?'fixedPlan':'')+'">'+(!state.locked&&state.page?arrow(-1):'')+plans+(!state.locked&&state.page<PATTERNS.length-3?arrow(1):'')+(state.locked?'<strong>'+part+'　'+n+'/'+pattern().slots+(forms[pattern().type]?'단':'코')+'</strong><progress max="'+pattern().slots+'" value="'+n+'"></progress>':'')+'</aside><section class="bench">'+
+ '<div class="scissorRest"><img src="assets/props/scissors.webp" alt=""></div><div class="woolbox">'+wool(state.yarn)+'</div><div class="spare">'+prop(1)+Array.from({length:Math.min(state.scraps,4)},(_,j)=>'<i class="savedYarn" style="background-image:url(assets/props/yarn-'+['rose','cream','indigo','loose'][j]+'.webp)"></i>').join('')+'<span>자투리 '+state.scraps+'</span></div>'+
  '<div class="readout"><span>실마리 '+(state.step-2)+' / 6</span><span>가위　'+[0,1,2,3].map(i=>i<state.scissors?'✂':'·').join(' ')+'</span></div>'+
- '<div class="saying">'+copy+'</div><canvas id="piece" width="320" height="240"></canvas><div class="needles"><i></i><i></i></div><canvas id="fiber"></canvas></section><div class="finish">'+prompt+'</div>';
+ (work&&info?chartView(info)+'<canvas id="rowFabric" width="320" height="200"></canvas>':'')+'<div class="saying '+state.phase+' ">'+copy+'</div><canvas id="piece" width="320" height="240"></canvas><div class="needles"><i></i><i></i></div><canvas id="fiber"></canvas></section><div class="finish">'+prompt+'</div>';
  document.querySelectorAll('.plan canvas').forEach(c=>{const p=PATTERNS[Number(c.parentElement.dataset.i)];drawPattern(c,p.type,Array.from({length:p.slots},(_,j)=>j%6),true)});
- if(state.phase==='search')$('.woolbox i').style.transform='rotate('+(-state.turns)+'turn)';
- if(n)drawPattern($('#piece'),pattern().type,state.stitches,false);
+ if(state.phase==='search')$('.woolbox i').style.transform='rotate('+(-state.turns)+'turn) scale('+Math.max(.58,1-state.turns*.059)+')';
+ if(n)drawPattern($('#piece'),pattern().type,state.stitches,false);if(work&&info){$('.bench').classList.add('hasChart');fabric(info)}
  if(['gray','knot','answer','knitting','reply'].includes(state.phase))thread(state.phase,1)
 }
 function finalWork(){
@@ -195,17 +270,45 @@ function finalWork(){
  drawPattern($('.finished canvas'),pattern().type,state.stitches,false)
 }
 function tidy(){
- const count=state.scraps,phase=state.clean||0;
- const copy=['바닥 쓸기','떨어진 실 줍기','자투리 실 바구니 확인하기','찬장에 넣기'];
- app.innerHTML='<div class="tidy sweep'+phase+'"><div class="basket">'+(count?'<i></i>':'')+'</div><div class="broom"></div><div class="specks">✧　·　✧</div><div class="pickHand">'+prop(2)+'</div><div class="strand"><svg viewBox="0 0 150 70"><path d="M3 47 Q22 10 69 33 C140 78 105 3 67 25 S98 75 146 20" fill="none" stroke="#ffc485" stroke-width="6"/></svg></div>'+(phase===3?'<p>자투리 실　'+count+'조각</p>':'')+btn('sweep',copy[phase])+'</div>'
+ const points=[[21,48],[47,40],[56,54],[33,72],[53,76],[13,68]];
+ const left=points.filter((_,i)=>!state.dust.includes(i)).length;
+ const ready=!left&&state.picked.length===2;
+ app.innerHTML='<div class="tidy sweep'+state.clean+'"><div class="basket">'+(state.scraps?'<i></i>':'')+'</div>'+
+ points.map(([x,y],i)=>{
+ const cleared=state.dust.includes(i),thread=cleared&&(i===1||i===3)&&!state.picked.includes(i);
+ if(cleared&&!thread)return '';
+ return '<button style="left:'+x+'%;top:'+y+'%" data-action="'+(thread?'gather':'dust')+'" data-i="'+i+'" class="spot '+(thread?'looseEnd':'pile')+'" aria-label="'+(thread?'실 조각 줍기':'먼지 쓸기')+'">'+(thread?'<svg viewBox="0 0 120 55"><path stroke="#ffc278" stroke-width="5" fill="none" d="M3 37 Q30 9 54 26 C102 66 90 0 55 19 S75 50 117 11"/></svg>':Array.from({length:24},(_,j)=>'<i style="left:'+(11+37*(1+Math.sin(37*j)))+'%;top:'+(14+33*(1+Math.cos(28*j)))+'%;width:'+(2+j%9)+'%"></i>').join(''))+'</button>'
+ }).join('')+
+ (ready?btn('sweep',state.clean===3?'찬장에 넣기':'바구니 확인하기'):'<strong>먼지 '+(6-left)+' / 6　·　찾은 실 '+state.picked.length+' / 2</strong>')+
+ (state.clean===3?'<p>자투리 실　'+state.scraps+'조각</p>':'')+'</div>'
+}
+function clearSpot(i,pick){
+ if((pick?state.picked:state.dust).includes(i))return;
+ state.busy=true;
+ const spot=$('.spot[data-i="'+i+'"]');
+ if(spot?.getBoundingClientRect){
+  const r=spot.getBoundingClientRect(),basket=$('.basket').getBoundingClientRect();
+  const dx=basket.left+basket.width/2-r.left-r.width/2,dy=basket.top+basket.height*.43-r.top-r.height/2;
+  const tool=document.createElement('div');tool.className=pick?'collectHand':'dustBrush';
+  tool.style.left=(r.left+r.width/2)+'px';tool.style.top=(r.top+r.height/2)+'px';
+  $('.tidy').appendChild(tool);
+  if(pick){
+   const lift='translate('+dx+'px,'+dy+'px)';
+   tool.animate([{transform:'translate(15vw,65vh)'},{transform:'none',offset:.26},{transform:lift,offset:.78},{transform:'translate(38vw,60vh)'}],{duration:1440,easing:'ease-in-out'});
+   spot.animate([{transform:'none'},{transform:'none',offset:.26},{transform:lift,offset:.78},{transform:lift+' scale(.42)'}],{duration:1440,easing:'ease-in-out'})
+  }else{
+   tool.animate([{rotate:'30deg',opacity:0},{rotate:'14deg',opacity:1},{rotate:'-8deg'},{rotate:'11deg'},{rotate:'-12deg',opacity:1},{rotate:'-20deg',opacity:0}],{duration:950});
+   spot.animate([{opacity:1},{opacity:.66,translate:'10% 0'},{opacity:0,translate:'43% 10%'}],{duration:950})
+  }
+ }
+ lib.cue(pick?'paper':'slack');
+ later(pick?1440:950,()=>{state.busy=false;if(pick){state.picked.push(i);state.scraps++}else state.dust.push(i);render()})
 }
 function sweep(){
- const p=state.clean||0;
- state.busy=true;$('.tidy').classList.add('moving');lib.cue(p===0?'slack':'paper');
- later([1850,1550,800,1350][p],()=>{
-  state.busy=false;if(p===1)state.scraps++;
-  state.clean=p+1;if(p===3)go('lock');else render()
- })
+ if(state.dust.length!==6||state.picked.length!==2)return;
+ const p=state.clean;
+ state.busy=true;$('.tidy').classList.add('moving');lib.cue('paper');
+ later(p===2?800:1350,()=>{state.busy=false;state.clean++;if(p===3)go('lock');else render()})
 }
 function night(){
  const date=new Date(2026,4,state.day);
@@ -239,31 +342,37 @@ function thread(kind,t,cut=0,loop=0){
  const gray=kind==='gray',knot=kind==='knot',y=YARNS[state.active],u=Math.min(1,t/.7);
  c.lineJoin=c.lineCap='round';
  function stroke(path){
-  for(const [width,color] of [[.67,'#37183177'],[.48,gray?'#73707a':y.dark],[.28,gray?'#cccbd0':y.color],[.069,'#fff4ceaa']]){
-   c.strokeStyle=color;c.lineWidth=width;c.stroke(path)
+  for(const [width,color] of [[.58,gray?'#6b6669':y.dark],[.41,gray?'#939196':y.color]]){
+   if(path===strand&&typeof CanvasGradient!=='undefined'){
+    const dye=c.createLinearGradient(10,0,22,0);
+    dye.addColorStop(0,'#201b20');dye.addColorStop(.26,'#352b31');dye.addColorStop(1,color);c.strokeStyle=dye
+   }else c.strokeStyle=color;
+   c.lineWidth=width;c.stroke(path)
   }
+  if(c.setLineDash){c.setLineDash([.12,.39]);c.lineWidth=.46;c.strokeStyle='#46283544';c.stroke(path);c.setLineDash([])}
  }
  // Each turn pays out from a tangent on the spool, with slack settling behind it.
- const path=new Path2D(),a=loop*Math.PI*2;
- const endX=50-2.1*Math.sin(a),endY=70+1.4*Math.sin(a*2);
- const spin=state.turns+u*.64+loop*.15;
+ const path=new Path2D(),strand=path,a=loop*Math.PI*2;
+ const endX=50-1.1*Math.sin(a),endY=70+.74*Math.sin(a*2);
+ const spin=state.turns+u*.38+loop*.042;
+ const shrink=Math.max(.58,1-spin*.059);
  const spool=$('.woolbox i');
- spool.style.transform='rotate('+(-spin)+'turn)';
- const radius=spool.offsetWidth?spool.offsetWidth/innerHeight*47:11;
+ spool.style.transform='rotate('+(-spin)+'turn) scale('+shrink+')';
+ const radius=spool.offsetWidth?spool.offsetWidth/innerHeight*46*shrink:11;
  const sway=Math.sin(spin*6.28);
  for(let j=0;j<=Math.ceil(180*u);j++){
   const p=Math.min(u,j/180),q=1-p;
-  const x=q*q*q*10+3*q*q*p*19+3*q*p*p*31+p*p*p*endX;
-  const y0=24+radius*.94;
-  const y1=y0+3+sway*.7;
-  const y2=endY+6+Math.cos(a)*2;
+  const x=q*q*q*(12-1.45*shrink)+3*q*q*p*19+3*q*p*p*31+p*p*p*endX;
+  const y0=24+radius*.945;
+  const y1=y0+2+sway*.15;
+  const y2=endY-5+Math.cos(a)*.38;
   const h=q*q*q*y0+3*q*q*p*y1+3*q*p*p*y2+p*p*p*endY;
-  path.lineTo(x,h+Math.sin(8*p-6*t)*q*p*4*(1-u))
+  path.lineTo(x,h+Math.sin(7*p-3*t)*q*p*.6*(1-u))
  }
  c.globalAlpha=1-cut;stroke(path);c.globalAlpha=1;
  if(u===1){
   const coil=new Path2D(),v=Math.max(0,(t-.7)/.3);
-  c.save();c.translate(endX+37*cut,endY+6*cut-21*Math.sin(cut*Math.PI));c.scale(1-.55*cut,1-.55*cut);
+  c.save();c.translate(endX+37*cut,endY+3*cut-21*Math.sin(cut*Math.PI));c.scale(1-.55*cut,1-.55*cut);
   if(gray)c.globalAlpha=1-cut;
   if(knot||gray){
    for(let j=0;j<=260*v;j++){
@@ -283,13 +392,22 @@ function unwind(kind,done){
  $('.saying').classList.add('vanish');
  animate(1750,t=>thread(kind,t),done)
 }
-function knit(){
+function knit(row=false){
  if(state.phase!=='knitting'||state.stitches.length>=target())return;
  if(!state.stock[state.active])state.active=state.stock.findIndex(Boolean);
  const chosen=state.active;
- $('.needles').classList.add('loop');
- animate(1040,t=>thread('knitting',1,0,t),()=>{
-  lib.cue('stitch');state.turns+=.15;state.stock[chosen]--;state.stitches.push(chosen);
+ const info=rowInfo();const needles=$('.needles');needles.classList.add('loop');if(info){needles.classList.add('tech'+['겉뜨기','늘려뜨기','줄임뜨기','코막음'].indexOf(info.op));if(row&&needles.style)needles.style.setProperty('--period','430ms')}
+ animate(row?430:1040,t=>thread('knitting',1,0,t),()=>{
+  lib.cue('stitch');state.turns+=.042;
+  if(info&&++state.col<info.width){
+   if(row){knitRowStep();return}
+   render();return
+  }
+  function knitRowStep(){
+   needles.classList.remove('loop');void needles.offsetWidth;
+   fabric(info);state.busy=true;later(48,()=>{state.busy=false;knit(true)})
+  }
+  state.col=0;state.stock[chosen]--;state.stitches.push(chosen);
   if(state.stitches.length>=target())state.phase='reply';
   render()
  })
@@ -306,7 +424,7 @@ function act(a,i){
  const b=STORY[state.step],k=state.step-3;
  switch(a){
  case 'profile':case 'settings':
-  app.insertAdjacentHTML('beforeend','<dialog>'+(a==='profile'?profile():btn('sound',sound?'♫ 켜짐':'♫ 꺼짐')+'<h3>작품 수첩</h3>'+load('works',[]).join(' · ')+Object.values(load('sayeon-log',{})).reverse().map(d=>'<details><summary>'+esc(d.date)+'　평판 '+Number(d.score)+'점 · 실 '+Number(d.scraps)+'조각</summary>'+esc((d.story||notes.slice(0,d.heard)).join(' '))+'</details>').join(''))+btn('close','닫기')+'</dialog>');$('dialog').onclose=()=> $('dialog')?.remove();$('dialog').showModal();break;
+  app.insertAdjacentHTML('beforeend','<dialog>'+(a==='profile'?profile():btn('sound',sound?'♫ 켜짐':'♫ 꺼짐')+'<h3>작품 수첩</h3>'+load('works',[]).join(' · ')+Object.values(load('sayeon-log',{})).reverse().map(d=>'<details><summary>'+esc(d.date)+'　가게 평판 '+Number(d.score)+'점 · 실 '+Number(d.scraps)+'조각</summary>'+esc((d.story||notes.slice(0,d.heard)).join(' '))+'</details>').join(''))+btn('close','닫기')+'</dialog>');$('dialog').onclose=()=> $('dialog')?.remove();$('dialog').showModal();break;
  case 'close':$('dialog').close();break;
  case 'home':state=fresh();go('title');break;
  case 'resume':case 'tomorrow':case 'start':
@@ -318,8 +436,8 @@ function act(a,i){
  case 'talkChoice':state.identified=true;state.reply=b.choices[i][1];render();break;
  case 'talkNext':state.reply='';go(++state.step===3?'report':'talk');break;
  case 'box':go('box');break;
- case 'yarn':liftBall(i);break;
- case 'page':state.page=Math.max(0,Math.min(2,state.page+i));render();break;
+ case 'yarn':state.yarn=0;state.phase='search';go('board');break;
+ case 'page':state.page=Math.max(0,Math.min(PATTERNS.length-3,state.page+i));render();break;
  case 'plan':if(!state.locked){state.pattern=i;state.busy=true;$('.plans').classList.add('vanish');later(420,()=>{state.locked=true;state.busy=false;render()})}break;
  case 'clue':
   state.heard=k+1;state.active=(k+state.yarn)%6;
@@ -339,18 +457,19 @@ function act(a,i){
   animate(2120,t=>thread(state.phase,1,Math.max(0,(t-.5)*2)),()=>{
    if(knot)state.scraps++;
    state.phase=knot?'answer':'search';
-   $('.bench').classList.remove('cutting');state.turns+=.64;if(knot)unwind('answer',render);else render()
+   $('.bench').classList.remove('cutting');state.turns+=.38;if(knot)unwind('answer',render);else render()
   });break
  }
- case 'more':state.turns+=.64;state.scars=0;if(++state.step===9)go('book');else resetThread();break;
+ case 'more':state.turns+=.38;state.scars=0;if(++state.step===9)go('book');else resetThread();break;
  case 'work':go('work');break;
- case 'stitch':knit();break;
+ case 'stitch':knit();break;case 'row':knit(true);break;
  case 'gift':if(state.stitches.length===pattern().slots)settle(true);break;
  case 'bye':go('leave');break;
- case 'sweep':sweep();break
+ case 'sweep':sweep();break;case 'dust':clearSpot(i,false);break;case 'gather':clearSpot(i,true);break
  }
 }
 app.addEventListener('click',e=>{
+ if(state.screen==='title'&&sound&&!e.target.closest('button'))lib.soundEnabled(true,true);
  const button=e.target.closest('[data-action]')||(state.screen==='clean'&&e.target.closest('.broom,.strand,.basket')?$('.tidy button'):null);if(!button||button.disabled)return;
  if(button.dataset.action==='sound'){act('sound');if(sound)lib.cue('paper');return}
  lib.soundEnabled(sound,true);lib.cue('paper');act(button.dataset.action,Number(button.dataset.i))
@@ -362,9 +481,13 @@ function road(home){
  $('.dawn-label').textContent=state.day+'일차　'+(home?'19:05　퇴근길':'05:15　출근길');
  const dir=home?-1:1,end=home?-142:597,street=$('#street'),c=street.getContext('2d'),speech=$('#speech'),enter=$('#enterShop');
  const news=home?state.outcome:state.previous;
- const words=news==='failed'?['2층 가게, 오늘은 쉬나?','주문을 못 받았다던데.','그 손님, 그냥 가셨어?','내일 다시 오시랬대.','다시 가 볼까 하시더라.']:
- news==='gift'?['어제 거기 다녀왔다며?','응, 내 얘길 다 들어주더라.','손에 든 건 그 집에서?','응. 직접 떠 주셨어.','나도 한번 들러 볼까 봐.']:
- ['2층에 실 가게 생겼지?','응. 이름이 사연이래.','거긴 주문을 어떻게 해?','먼저 얘길 듣고 실을 골라 준대.','우리 엄마도 좋아하시겠다.'];
+ const words=[
+  news==='failed'?'어제 사연에 맡긴 거, 아직 못 찾았대.':news==='gift'?'그 집 주인, 내 얘길 다 기억하더라.':'이 시간에 벌써 2층에 불이 켜졌네.',
+  home?'오늘도 저 불이 제일 늦게 꺼지네.':'지난번에 맡긴 단추, 찾으러 가야지.',
+  news==='failed'?'오늘은 주문 받으려나.':'엄마가 그 집에서 뜨개질을 다시 시작했어.',
+  '두부야, 주인 보러 또 계단 올라가게?',
+  news==='gift'?'저기서 받은 선물, 아직도 들고 다닌대.':'버스 기다리던 분, 오늘은 올라가 보시려나.'
+ ];
  const messages=[-5,104,212,324,435].map((a,i)=>[a,words[home?4-i:i]]);
  let fast=false,shift=false;app.insertAdjacentHTML('beforeend','<button class="fastWalk">빨리 걷기</button>');
  let x=home?597:-142,target=x,face=dir,travel=0,steps=0,cam,door=null,last=performance.now();
@@ -461,7 +584,7 @@ function drawPattern(c,type,colors,small){
   else{x.fillStyle=col.dark;x.fillRect(px,py,w,h);x.fillStyle=col.color;x.fillRect(px+1,py+1,w-2,h-2)}
   if(colors[i]!==undefined){for(let yy=py+3;yy<py+h-2;yy+=5)for(let xx=px+3;xx<px+w-3;xx+=5){if(kind==='ellipse'&&((xx-px-w/2)/(w/2-1))**2+((yy-py-h/2)/(h/2-1))**2>.8)continue;line(x,xx,yy,xx+2,yy+2,col.dark);line(x,xx+2,yy+2,xx+4,yy,'#f7eadb90')}}
  };
- if(type==='flower'||type==='brooch'){const n=type==='flower'?4:8,r=type==='flower'?28:31;for(let i=0;i<n;i++){const a=i/n*Math.PI*2-Math.PI/2;const cx=80+Math.cos(a)*r,cy=60+Math.sin(a)*r;slot(i,Math.round(cx-15),Math.round(cy-17),30,34,'ellipse')}pixelCircle(x,80,60,16,'#ad8556');pixelCircle(x,80,60,13,'#e8c68b');for(let i=0;i<5;i++)pixelCircle(x,74+i*3,59+(i%2)*3,1,'#a67e4d');if(type==='flower'){pixelEllipse(x,80,10,6,8,'#8c765e');pixelEllipse(x,80,10,3,5,'#f5e5c8')}}
+ if(forms[type])decoration(x,type,colors);else if(type==='flower'||type==='brooch'){const n=type==='flower'?4:8,r=type==='flower'?28:31;for(let i=0;i<n;i++){const a=i/n*Math.PI*2-Math.PI/2;const cx=80+Math.cos(a)*r,cy=60+Math.sin(a)*r;slot(i,Math.round(cx-15),Math.round(cy-17),30,34,'ellipse')}pixelCircle(x,80,60,16,'#ad8556');pixelCircle(x,80,60,13,'#e8c68b');for(let i=0;i<5;i++)pixelCircle(x,74+i*3,59+(i%2)*3,1,'#a67e4d');if(type==='flower'){pixelEllipse(x,80,10,6,8,'#8c765e');pixelEllipse(x,80,10,3,5,'#f5e5c8')}}
  else if(type==='pouch'){for(let i=0;i<14;i++){const col=i%7,row=Math.floor(i/7);slot(i,31+col*14,43+row*27,14,27)}x.fillStyle='#87674d';x.fillRect(40,36,80,6);line(x,48,39,31,52,'#9b7656',3);line(x,112,39,129,51,'#9b7656',3);line(x,36,95,124,95,'#ad8a67',2)}
  else if(type==='bear'){
   const parts=[[52,14,20,20],[88,14,20,20],[57,28,23,21],[80,28,23,21],[57,49,23,17],[80,49,23,17],[39,63,19,20],[28,78,20,19],[102,63,19,20],[112,78,20,19],[58,65,22,14],[80,65,22,14],[58,79,22,13],[80,79,22,13],[58,92,22,13],[80,92,22,13],[50,103,25,12],[85,103,25,12],[62,35,12,10],[86,35,12,10]];

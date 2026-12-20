@@ -1,0 +1,32 @@
+{
+  "fadeSeconds": 0.8,
+  "tracks": {
+    "window": { "title": "오월의 창가", "file": "01_may_window.mp3", "gain": 0.86, "seconds": 60 },
+    "alley": { "title": "새벽 다섯 시 십오 분", "file": "02_dawn_alley.mp3", "gain": 0.78, "seconds": 48 },
+    "tea": { "title": "찻잔 너머", "file": "03_tea_and_stories.mp3", "gain": 0.76, "seconds": 80 },
+    "stitch": { "title": "한 코씩, 한 줄씩", "file": "04_stitch_by_stitch.mp3", "gain": 0.79, "seconds": 85.3333333333 },
+    "scarf": { "title": "노란 목도리", "file": "05_yellow_scarf.mp3", "gain": 0.88, "seconds": 40 },
+    "night": { "title": "마지막 불빛", "file": "06_last_light.mp3", "gain": 0.80, "seconds": 60 }
+  },
+  "screens": {
+    "title": "window",
+    "arrival": "alley",
+    "inside": "window",
+    "entry": "tea",
+    "tea": "tea",
+    "talk": "tea",
+    "report": "tea",
+    "box": "stitch",
+    "board": "stitch",
+    "book": "stitch",
+    "work": "stitch",
+    "gift": "scarf",
+    "thanks": "scarf",
+    "failure": "night",
+    "leave": { "gift": "scarf", "failed": "night", "default": "night" },
+    "clean": "night",
+    "lock": "night",
+    "return": "night",
+    "night": "night"
+  }
+}
