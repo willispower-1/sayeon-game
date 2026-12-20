@@ -16,7 +16,7 @@ const notes=[
 function load(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}}
 function save(key,value){try{localStorage.setItem(key,JSON.stringify(value))}catch{}}
 function fresh(day=1,score=70,previous=''){
- return {screen:'title',day,score,previous,step:0,phase:'talk',reply:'',drink:'',identified:false,pattern:0,scars:0,dust:[],picked:[],clean:2,col:0,scissors:4,page:0,locked:false,yarn:0,wrong:[],stock:Array(6).fill(0),stitches:[],scraps:0,active:0,outcome:'',turns:0,heard:0,auto:false}
+ return {screen:'title',day,score,previous,step:0,history:[],phase:'talk',reply:'',drink:'',identified:false,pattern:0,scars:0,dust:[],picked:[],clean:2,col:0,tangles:0,scissors:4,page:0,locked:false,yarn:0,wrong:[],stock:Array(6).fill(0),stitches:[],scraps:0,active:0,outcome:'',turns:0,heard:0,auto:false}
 }
 let state=fresh(),sound=load('sayeon-audio',true),frame=0,epoch=0,roadAbort;
 const sum=()=>state.stock.reduce((a,b)=>a+b,0),pattern=()=>PATTERNS[state.pattern];
@@ -105,9 +105,47 @@ function foreground(){
  front.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));
  app.appendChild(front)
 }
+
+function remember(key,line,who='한으뜸'){
+ if(key&&state.history.some(row=>row.key===key))return;
+ state.history.push({key,line,who})
+}
+const advice=[
+ '처음 만난 분께는 내 얘기보다 그분이 건넨 말 한마디가 더 좋은 시작이 되곤 해요. 어떤 말에 잠시 머물렀는지 떠올려 보세요.',
+ '예전엔 즐거웠던 일을 지금은 어떻게 느끼는지 들어 봐요. 얼른 다시 해 보라고 권하고 싶어도, 오늘은 그 마음을 조금만 미뤄 두고요.',
+ '아침을 어떻게 보내는지 듣다 보면 내 생활 습관과 비교하기 쉬워요. 그분의 예전 아침은 어땠을까요?',
+ '먹는 이야기를 할 땐 옳고 그름을 따지기 쉬워요. 평가하는 말은 잠시 접어 두고, 본인이 느낀 변화를 들어 봐요.',
+ '몸이 힘들다는 말을 들으면 나도 모르게 힘내라는 말이 먼저 나오더군요. 그럴 땐 평범한 하루가 그분에겐 어땠을지 생각해 봐요.',
+ '누군가의 말에 상처받았다는 분 앞에서 상대의 뜻을 대신 짐작할 필요는 없어요. 그 말이 왜 오래 남았을지 천천히 들어 봐요.',
+ '잠깐 웃었다고 해서 그동안 힘들었던 마음까지 사라지는 건 아니겠지요. 두 마음이 함께 있어도 괜찮아요.'
+];
+const listeningTips=[
+ '게을러졌다는 말이 마음에 걸리네요. 스스로를 탓하는 분께 부지런해지는 요령을 일러 주면 어떤 기분이 들까요?',
+ '딸과 역할이 바뀌었다는 얘기네요. 내가 그 말을 들었다면 웃어넘기기 전에, 그 전화를 받는 아침이 어떤지 궁금했을 것 같아요.',
+ '빵 한 입 이야기를 꺼내셨군요. 나도 모르게 먹는 양에 대해 한마디 하고 싶어질 때가 있어요. 그럴 땐 그분이 왜 예전 이야기를 먼저 꺼냈는지 생각해 봐요.',
+ '딱 맞는 말을 찾느라 애쓰고 계시네요. 내가 먼저 이름을 붙여 버리면 그분이 고르던 말을 놓칠 수도 있어요.',
+ '유난이냐고 물으면 얼른 아니라고 해 주고 싶지요. 그래도 남들과 견주느라 미처 못 한 이야기가 남았을지 몰라요.',
+ '좋은 소식에 웃고 나니 아까 한 말이 마음에 걸리시나 봐요. 나도 힘든 날 반가운 전화를 받고 한참 웃었던 적이 있답니다.'
+];
+function openNotes(tip){
+ const d=document.createElement('dialog');
+ d.className='threadNotes';
+ d.setAttribute('aria-label',tip?'선배 뜨개인의 팁':'대화 기록 보기');
+ const index=state.locked?state.step-2:0;
+ d.innerHTML='<header>'+(tip?'선배 뜨개인의 팁':'대화 기록 보기')+btn('dismiss','닫기')+'</header><article>'+
+ (tip?'<p>가게를 맡은 당신에게,</p><p>'+(index&&['answer','knot','knitting','reply'].includes(state.phase)?listeningTips[index-1]:advice[index])+'</p><p>말이 금방 떠오르지 않으면 차 한 모금 마실 만큼 기다려도 좋아요.</p><footer>먼저 이 자리에 앉았던 선배가</footer>':
+ state.history.map(row=>'<p><b>'+row.who+'</b>'+esc(row.line)+'</p>').join(''))+'</article>';
+ document.body.append(d);
+ d.querySelector('button').onclick=()=>{lib.cue('paper');d.close()};
+ d.onclose=()=>d.remove();
+ d.showModal();
+ const page=d.querySelector('article');
+ if(!tip)page.scrollTop=page.scrollHeight
+}
 function talk(head){
  const b=STORY[state.step],speaking=!!state.reply;
  const lines=state.step===0?'…비가 좀 그칠 때까지만 있을게요.':b.lines.join(' ');
+ if(!speaking)remember('line'+state.step,lines);
  app.innerHTML=head+(state.step===2&&!speaking?'<div class="memoryPhoto" role="img" aria-label="목도리를 두른 딸의 입학식 사진"></div>':'')+guest(1,'drinking')+'<section class="rpg"><div><em>'+(state.identified?'한으뜸':'손님')+'</em><p>'+(speaking?state.reply:lines)+'</p></div><nav>'+(speaking?btn('talkNext','계속 듣기'):b.choices.map((a,i)=>btn('talkChoice',esc(a[0]),i)).join(''))+'</nav></section>';
 }
 function profile(){
@@ -244,6 +282,10 @@ function decoration(x,type,stitches){
 function target(){return Math.min(state.stitches.length+sum(),Math.round(pattern().slots*(state.step-2)/6))}
 function board(head){
  const b=STORY[state.step],work=state.phase==='knitting',ready=state.phase==='reply',n=state.stitches.length;
+ if(state.locked){
+  remember('line'+state.step,b.lines.join(' '));
+  if(state.phase==='answer')remember('question'+state.step,b.question)
+ }
  const info=rowInfo(),names=parts[state.pattern]||[],part=info?.label||(names.length?names[Math.min(names.length-1,Math.floor(n*names.length/pattern().slots))]:'장식 완성');
  const choices=b.choices.map((a,i)=>btn('answer',esc(a[0]),i)).join('');
  let copy='';
@@ -255,9 +297,9 @@ function board(head){
  const plans=PATTERNS.map((p,i)=>state.locked&&state.pattern!==i||!state.locked&&(i<state.page||i>=state.page+3)?'':'<button class="plan" data-action="plan" data-i="'+i+'" '+(state.locked?'disabled':'')+'><canvas width="128" height="96"></canvas><span>'+p.name+'<small>'+(forms[p.type]?'24단 · 실 5뭉치':slot(p.slots))+'</small></span></button>').join('');
  const arrow=(d)=>btn('page','<svg width="32" height="15" viewBox="0 0 16 8" aria-label="'+(d<0?'이전':'다음')+' 도안"><path fill="#ffd391" d="M0 0h4v2h2v2h4V2h2V0h4v2h-2v2h-2v2h-2v2H6V6H4V4H2V2H0Z"/></svg>',d,'turnPage');
  const prompt=ready?btn('more',state.step===8?'작품 완성 · 수첩 펼치기':'계속 듣기'):'';
- app.innerHTML=head+'<aside class="plans '+(state.locked?'fixedPlan':'')+'">'+(!state.locked&&state.page?arrow(-1):'')+plans+(!state.locked&&state.page<PATTERNS.length-3?arrow(1):'')+(state.locked?'<strong>'+part+'　'+n+'/'+pattern().slots+(forms[pattern().type]?'단':'코')+'</strong><progress max="'+pattern().slots+'" value="'+n+'"></progress>':'')+'</aside><section class="bench">'+
+ app.innerHTML=head+'<aside class="noteTabs">'+btn('history','대화 기록 보기')+btn('tip','선배 뜨개인의 팁')+'</aside><aside class="plans '+(state.locked?'fixedPlan':'')+'">'+(!state.locked&&state.page?arrow(-1):'')+plans+(!state.locked&&state.page<PATTERNS.length-3?arrow(1):'')+(state.locked?'<strong>'+part+'　'+n+'/'+pattern().slots+(forms[pattern().type]?'단':'코')+'</strong><progress max="'+pattern().slots+'" value="'+n+'"></progress>':'')+'</aside><section class="bench">'+
  '<div class="scissorRest"><img src="assets/props/scissors.webp" alt=""></div><div class="woolbox">'+wool(state.yarn)+'</div><div class="spare">'+prop(1)+Array.from({length:Math.min(state.scraps,4)},(_,j)=>'<i class="savedYarn" style="background-image:url(assets/props/yarn-'+['loose','cream','loose','cream'][j]+'.webp)"></i>').join('')+'<span>자투리 '+state.scraps+'</span></div>'+
- '<div class="readout"><span>실마리 '+(state.step-2)+' / 6</span><span>가위　'+[0,1,2,3].map(i=>i<state.scissors?'✂':'·').join(' ')+'</span></div>'+
+ '<div class="readout"><span>실마리 '+(state.step-2)+' / 6</span><span>실 엉킴 '+state.tangles+'회</span><span>가위 사용 '+(4-state.scissors)+'/4회</span></div>'+
  (work&&info?chartView(info)+'<canvas id="rowFabric" width="320" height="200"></canvas>':'')+'<div class="saying '+state.phase+' ">'+copy+'</div><canvas id="piece" width="320" height="240"></canvas><div class="needles"><i></i><i></i></div><canvas id="fiber"></canvas></section><div class="finish">'+prompt+'</div>';
  document.querySelectorAll('.plan canvas').forEach(c=>{const p=PATTERNS[Number(c.parentElement.dataset.i)];drawPattern(c,p.type,Array.from({length:p.slots},(_,j)=>j%6),true)});
  if(state.phase==='search')$('.woolbox i').style.transform='rotate('+(-state.turns)+'turn) scale('+Math.max(.58,1-state.turns*.059)+')';
@@ -312,9 +354,9 @@ function sweep(){
 function night(){
  const date=new Date(2026,4,state.day);
  const stamp=(date.getMonth()+1)+'월 '+date.getDate()+'일';
- const record={day:state.day,date:stamp,score:state.score,scraps:state.scraps,heard:state.heard,outcome:state.outcome};
+ const record={cuts:4-state.scissors,tangles:state.tangles,day:state.day,date:stamp,score:state.score,scraps:state.scraps,heard:state.heard,outcome:state.outcome};
  record.story=notes.slice(0,state.heard);const history=load('sayeon-log',{});for(const old of Object.values(history))delete old.income;history[state.day]=record;save('sayeon-log',history);
- app.innerHTML='<section class="moon"><h2>Day '+state.day+'　·　'+stamp+'</h2><div>'+meter(state.score)+'　'+state.score+'점</div><p>자투리 실 바구니　'+state.scraps+'조각</p><h3>으뜸 씨에게 들은 이야기</h3>'+notes.slice(0,state.heard).map(n=>'<p>'+n+'</p>').join('')+'<div>'+btn('tomorrow','다음 날로 가기')+btn('home','처음으로')+'</div></section>'
+ app.innerHTML='<section class="moon"><h2>Day '+state.day+'　·　'+stamp+'</h2><div>'+meter(state.score)+'　'+state.score+'점</div><p>자투리 실 바구니　'+state.scraps+'조각</p><p>가위 사용 '+record.cuts+'회　·　실 엉킴 '+record.tangles+'회</p><h3>으뜸 씨에게 들은 이야기</h3>'+notes.slice(0,state.heard).map(n=>'<p>'+n+'</p>').join('')+'<div>'+btn('tomorrow','다음 날로 가기')+btn('home','처음으로')+'</div></section>'
 }
 function settle(ok){
  state.outcome=ok?'gift':'failed';
@@ -424,6 +466,7 @@ function nextDay(){
 function act(a,i){
  if(a==='sound'){sound=!sound;save('sayeon-audio',sound);lib.soundEnabled(sound,true);document.querySelectorAll('[data-action=sound]').forEach(b=>b.textContent=sound?'♫ 켜짐':'♫ 꺼짐');return}
 
+ if(a==='history'||a==='tip')return openNotes(a==='tip');
  if(state.busy)return;
 
  const b=STORY[state.step],k=state.step-3;
@@ -438,7 +481,7 @@ function act(a,i){
  case 'flip':state.busy=true;lib.cue('flip');$('.wood').classList.add('turn');later(425,()=>{$('.wood span').textContent=state.screen==='lock'?'영업 종료':'영업 중'});later(1400,()=>{state.busy=false;go(state.screen==='lock'?'return':'entry')});break;
  case 'seat':$('#game').classList.remove('swing');go('tea');break;
  case 'drink':state.drink=drinks[i];state.busy=true;app.classList.add('serving');app.insertAdjacentHTML('beforeend','<div class="pour"><img src="assets/props/cup.webp" alt=""></div>');later(850,()=>lib.cue('tea'));later(1420,()=>{state.busy=false;go('talk')});break;
- case 'talkChoice':state.identified=true;state.reply=b.choices[i][1];render();break;
+ case 'talkChoice':state.identified=true;remember(null,b.choices[i][0],'주인');state.reply=b.choices[i][1];remember(null,state.reply);render();break;
  case 'talkNext':state.reply='';go(++state.step===3?'report':'talk');break;
  case 'box':go('box');break;
  case 'yarn':state.yarn=0;state.phase='search';go('board');break;
@@ -449,12 +492,12 @@ function act(a,i){
   if(i!==b.clue){state.wrong.push(i);unwind('gray',()=>{state.phase='gray';render()})}
   else unwind('answer',()=>{state.phase='answer';render()});break;
  case 'answer':
-  state.reply=b.choices[i][1];
+  remember(null,b.choices[i][0],'주인');state.reply=b.choices[i][1];remember(null,state.reply);
   if(b.choices[i][2]!=='bad'||i===3){
    state.stock[state.active]+=5-state.scars;
    state.phase=state.stitches.length<target()?'knitting':'reply';render();
    if(state.phase==='knitting')later(290,knit)
-  }else{state.phase='knot';$('.saying').classList.add('vanish');animate(750,t=>thread('knot',.7+.3*t),render)}break;
+  }else{state.tangles++;state.phase='knot';$('.saying').classList.add('vanish');animate(750,t=>thread('knot',.7+.3*t),render)}break;
  case 'cut':{
   if(!state.scissors){settle(false);break}
   const knot=state.phase==='knot';state.scissors--;state.scars++;
