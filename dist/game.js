@@ -171,13 +171,17 @@ function drawStreet(c,cam,x,face,travel,door,t,sprite,reduced,locals){
  if(door>1.04){c.globalAlpha=Math.min(1,(door-1.04)*2);box(0,0,320,220,'#ffe8bb');c.globalAlpha=1}
 }
 function endingPortrait(){
- if(state.ending==='connected')return '<img class="farewell" src="farewell.png" alt="담요를 두르고 미소 짓는 한으뜸">';
- const hurt=state.ending==='broken';
- return '<div role="img" aria-label="한으뜸의 얼굴" class="farewell mood '+(hurt?'hurt':'thoughtful')+'"></div>'
+ const connected=state.ending==='connected';
+ return '<div class="ending-scene"><img class="farewell" src="assets/backgrounds/'+(connected?'blanket':'window')+'.webp" alt="'+(connected?'따뜻한 빛 아래 펼쳐진 수첩':'비 내리는 창밖 풍경')+'"><img class="ending-face" src="assets/characters/'+(connected?'portrait-open':'portrait-shadow')+'.webp" alt="'+(connected?'미소 짓는 한으뜸 씨':'그늘에 가려진 한으뜸 씨')+'"></div>'
+}
+function guestSprite(){
+ if(state.step===0&&state.phase==='intro')return '';
+ const sprite=state.phase==='tangled'||state.reply?.[2]==='bad'?'guest-arrival':state.reply?.[2]==='good'&&state.step>1?'guest-received':'guest-listening';
+ return '<img class="guest-sprite" src="assets/characters/'+sprite+'.webp" alt="한으뜸 씨가 손님 의자에 앉아 있다">'
 }
 function customerArrival(){
  state.screen='entry';
- app.innerHTML='<main class="arrival"><div class="visitor"></div><div class="entry-text">딸랑. 문이 열리고 젖은 우산 냄새가 난다.<button class="action" data-action="welcome">손님 맞이하기</button></div></main>';
+ app.innerHTML='<main class="arrival"><div class="visitor" role="img" aria-label="가게에 들어오는 한으뜸 씨"></div><div class="entry-text">딸랑. 문이 열리고 젖은 우산 냄새가 난다.<button class="action" data-action="welcome">손님 맞이하기</button></div></main>';
  if(matchMedia('(prefers-reduced-motion: reduce)').matches){begin();return}
  const start=performance.now();beep('bell');
  function arrive(now){
@@ -187,7 +191,7 @@ function customerArrival(){
  arrive(start)
 }
 function renderTitle(){
- app.innerHTML='<main class="opening"><div class="cover"><img src="title.png" alt="사연(絲緣) 있음"><button class="newgame" aria-label="새 이야기" data-action="start"></button><button class="config" aria-label="설정" data-action="settings"></button></div></main>'
+ app.innerHTML='<main class="opening zip-title"><div class="title-copy"><p class="title-kicker">TEAM SUB-CHARACTER · CHAPTER 01</p><h1>사연(絲緣) 있음</h1><div class="title-stitch" aria-hidden="true"></div><p class="title-intro">비가 내리는 날, 뜨개방에 한 손님이 찾아옵니다.<br>실마리를 찾고 이야기를 들어 주세요.</p><nav aria-label="시작 메뉴"><button class="title-menu" data-action="start">새 이야기</button><button class="title-menu" data-action="settings">설정</button></nav></div></main>'
 }
 
 function notebook(){
@@ -220,7 +224,7 @@ function renderPlay(){
   inner='<div class="answertext">'+esc(state.reply[1])+'</div>'+(state.feedback?'<div class="feedback" role="status">'+esc(state.feedback)+'</div>':'')+'<div class="actions"><button class="action" data-action="next">'+(state.step===9?'선물 건네기':state.step===8?'작업대 보기':'계속 이야기하기')+'</button></div>';
  }
  const cue=state.phase==='tangled'?'으뜸 씨가 잠시 시선을 내린다.':state.phase==='response'&&state.reply?.[0]?.includes('침묵')?'잠시 말없이 찻잔을 바라보는 시간이 흐른다.':b.cue;
- app.innerHTML='<main class="game visit">'+head()+'<div class="layout"><section class="scene"><div class="scene-meta">5월 20일 <span>오후, 絲緣</span></div><div class="cue">'+esc(cue)+'</div><article class="dialogue" aria-live="polite"><span class="name">'+b.speaker+'</span>'+(state.motion!=='idle'?'<div class="mobile-yarn">'+canvas(172,84,'','data-motion="mobile"')+'</div>':'')+inner+'</article></section></div>'+foot()+'</main>';
+ app.innerHTML='<main class="game visit">'+head()+'<div class="layout"><section class="scene">'+guestSprite()+'<div class="scene-meta">5월 20일 <span>오후, 絲緣</span></div><div class="cue">'+esc(cue)+'</div><article class="dialogue" aria-live="polite"><span class="name">'+b.speaker+'</span>'+(state.motion!=='idle'?'<div class="mobile-yarn">'+canvas(172,84,'','data-motion="mobile"')+'</div>':'')+inner+'</article></section></div>'+foot()+'</main>';
  drawSmall();drawMotion();
 }
 function begin(){state=fresh();state.screen='play';setBranch(0)}

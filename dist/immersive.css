@@ -141,3 +141,27 @@ button{font-family:inherit}
 @media(min-aspect-ratio:2/1){.cover{align-self:flex-start}.dawn .road{top:70%;transform:translate(var(--crop,0%),-74%)}}
 @media(max-aspect-ratio:1/1){.visit .scene:before{background:linear-gradient(transparent 21%,#1e1125bd 50%,#180f21ed 78%),url(visit.png) 24% top/auto 100dvh no-repeat,#211426}}
 .visit .scene .cue{word-break:keep-all;text-wrap:pretty}
+
+/* Supplied ZIP art on the current full-screen presentation. */
+.zip-title h1,.zip-title .title-menu,.making .craft h1{font-family:'Story Serif','Noto Serif CJK KR','Batang',serif}
+.topbar .when{white-space:nowrap}.topbar .tools{flex-shrink:0}
+.ready .title-inner,.arrival .entry-text{background:#2b1b2be8;border:2px solid #c38358;box-shadow:0 6px 20px #130d18aa}
+.arrival .entry-text{width:auto;left:auto;right:4%;bottom:5%;max-width:min(580px,55vw)}
+.visit .scene:before{background:linear-gradient(90deg,#1b0d241a 0 39%,#1b0d2477 52%,#190e22ca 88%),url('assets/backgrounds/room.webp') center/cover no-repeat}
+.visit .scene .guest-sprite{position:absolute;left:11%;bottom:0;top:auto;width:min(31vw,48vh);max-height:78vh;object-fit:contain;object-position:bottom center;image-rendering:pixelated;filter:drop-shadow(0 8px 12px #160d18aa);z-index:0;pointer-events:none}
+.visit .dialogue{z-index:1;padding:clamp(12px,1.4vw,22px);background:linear-gradient(135deg,#302331e9,#442a36ef);border:2px double #d49666;box-shadow:0 8px 20px #1d1220bd;max-height:calc(100dvh - 125px);overflow:auto}
+.visit .scene :is(.lines,.answertext){background:#fff0d3;border-radius:4px;border:1px solid #ae785c;box-shadow:0 3px 0 #1d122066}
+.visit .scene :is(.lines,.answertext):before{display:none}
+.making{background:#311828 url('assets/backgrounds/knit.webp') center/cover fixed}
+.making .craft{background:linear-gradient(90deg,#241327eb 0 22%,#24132722 48%,#241327ef 79%)}
+.final .ending-scene{position:relative;margin:0 -5vw 24px;overflow:hidden}
+.final .ending-scene .farewell{display:block;width:100%;height:min(72dvh,760px);max-height:none;margin:0;object-fit:cover;object-position:center}
+.final .ending-face{position:absolute;left:61%;top:11%;width:min(20vw,245px);height:31%;object-fit:contain;image-rendering:pixelated;background:#e1bb8e;border:4px solid #fff0d2;box-shadow:2px 5px 12px #32172777;transform:rotate(2deg)}
+@media(max-aspect-ratio:1/1){
+ .arrival .entry-text{left:4%;right:4%;max-width:none;bottom:3%}
+ .visit .scene:before{background:linear-gradient(transparent 16%,#1e1125af 51%,#180f21e8 91%),url('assets/backgrounds/room.webp') 49% top/auto 100dvh no-repeat,#211426}
+ .visit .scene .guest-sprite{left:25%;top:9dvh;bottom:auto;width:50vw;max-height:33dvh}
+ .visit .dialogue{max-height:none;padding:14px}
+ .making{background:#301828 url('assets/backgrounds/knit.webp') center top/auto 55dvh no-repeat}
+ .final .ending-face{left:56%;top:9%;width:32vw;height:28%}
+}
