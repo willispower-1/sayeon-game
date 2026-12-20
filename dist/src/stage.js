@@ -47,7 +47,16 @@ function paintScene(next){
  const scene=view.scene,room=scene==='title'||scene==='parlor';
  update(background,image('backgrounds',room?'room':scene==='open'?'door':scene==='desk'?'knit':scene,[0,0,W,H],'plate')+(scene==='open'?image('backgrounds','door-gap',artPositions['door-gap'],'door-gap'):''));
  update(characters,scene==='open'?'<div class="door-moving">'+fixture('door-leaf',undefined,'door-leaf')+'</div>':'');
- update(props,room?['lamp','album','scissors','saucer','yarn-red','coaster',...(scene==='title'?['cup']:[])].map(n=>fixture(n)).join(''):'');
+ let shelf='';
+ if(room&&scene!=='title'){
+  const wool=['indigo','cream','rose','loose'];
+  for(const [i,x] of [32,65,98,131,164].entries()){
+   shelf+=fixture('yarn-'+wool[i%4],[x,107+i*1.4,38,35],'skein');
+   if(i<4)shelf+=fixture('yarn-'+wool[(i+2)%4],[x+16,80+i*1.4,36,33],'skein')
+  }
+  for(let i=0;i<3;i++)shelf+=fixture('yarn-'+wool[(i+1)%4],[47+i*30,163,35,33],'skein')
+ }
+ update(props,room?shelf+['lamp','album','scissors','saucer','yarn-red','coaster',...(scene==='title'?['cup']:[])].map(n=>fixture(n)).join(''):'');
  redrawEffects()
 }
 function wool(path, color, weight = 3, snag = false) {
