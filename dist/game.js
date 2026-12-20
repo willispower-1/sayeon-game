@@ -22,7 +22,7 @@ let state=fresh(),sound=load('sayeon-audio',true),frame=0,epoch=0,roadAbort;
 const sum=()=>state.stock.reduce((a,b)=>a+b,0),pattern=()=>PATTERNS[state.pattern];
 const time=()=>({inside:'05:30',entry:'10:00',tea:'10:03',talk:'10:15',report:'10:40',box:'11:00',work:'16:45',book:'16:40',gift:'17:00',thanks:'17:10',leave:'17:15',clean:'18:40',lock:'19:00',night:'22:30'}[state.screen]||'11:'+String((state.step-3)*9+5).padStart(2,'0'));
 function banner(){
- return '<header class="hud"><span>☂　'+time()+'</span><b>'+state.day+'일차</b>'+btn('profile','첫 번째 손님')+meter(state.score)+btn('sound',sound?'♫ 켜짐':'♫ 꺼짐')+'</header>'
+ return '<header class="hud"><span>☂　'+time()+'</span><b>'+state.day+'일차</b>'+btn('profile','첫 번째 손님')+meter(state.score)+btn('sound',sound?'소리 끄기':'소리 켜기')+'</header>'
 }
 function later(ms,fn){const ticket=epoch;setTimeout(()=>{if(epoch===ticket)fn()},reduced?Math.min(150,ms):ms)}
 function go(screen){state.screen=screen;render()}
@@ -32,7 +32,7 @@ function stage(scene){
  host.classList.toggle('admitting',state.screen==='entry');
  lib.paintScene({scene:scene||'off'});
  lib.soundEnabled(sound,false);lib.music(state.screen,state.outcome);
- lib.rainAtDoor(state.screen)
+
 }
 function render(){
  renderScene();
@@ -463,8 +463,14 @@ function nextDay(){
  const next={day:state.day+1,score:state.score,previous:state.outcome,scraps:state.scraps};
  save('sayeon-next',next);go('night')
 }
+if(typeof window.addEventListener==='function')window.addEventListener('storage',e=>{
+ if(e.key==='sayeon-audio'&&sound!==(e.newValue!=='false')){
+  sound=e.newValue!=='false';lib.soundEnabled(sound,false);
+  document.querySelectorAll('[data-action=sound]').forEach(b=>b.textContent=sound?'소리 끄기':'소리 켜기')
+ }
+});
 function act(a,i){
- if(a==='sound'){sound=!sound;save('sayeon-audio',sound);lib.soundEnabled(sound,true);document.querySelectorAll('[data-action=sound]').forEach(b=>b.textContent=sound?'♫ 켜짐':'♫ 꺼짐');return}
+ if(a==='sound'){sound=!sound;save('sayeon-audio',sound);lib.soundEnabled(sound,true);document.querySelectorAll('[data-action=sound]').forEach(b=>b.textContent=sound?'소리 끄기':'소리 켜기');return}
 
  if(a==='history'||a==='tip')return openNotes(a==='tip');
  if(state.busy)return;
@@ -472,7 +478,7 @@ function act(a,i){
  const b=STORY[state.step],k=state.step-3;
  switch(a){
  case 'profile':case 'settings':
-  app.insertAdjacentHTML('beforeend','<dialog>'+(a==='profile'?profile():btn('sound',sound?'♫ 켜짐':'♫ 꺼짐')+'<h3>작품 수첩</h3>'+load('works',[]).join(' · ')+Object.values(load('sayeon-log',{})).reverse().map(d=>'<details><summary>'+esc(d.date)+'　가게 평판 '+Number(d.score)+'점 · 실 '+Number(d.scraps)+'조각</summary>'+esc((d.story||notes.slice(0,d.heard)).join(' '))+'</details>').join(''))+btn('close','닫기')+'</dialog>');$('dialog').onclose=()=> $('dialog')?.remove();$('dialog').showModal();break;
+  app.insertAdjacentHTML('beforeend','<dialog>'+(a==='profile'?profile():btn('sound',sound?'소리 끄기':'소리 켜기')+'<h3>작품 수첩</h3>'+load('works',[]).join(' · ')+Object.values(load('sayeon-log',{})).reverse().map(d=>'<details><summary>'+esc(d.date)+'　가게 평판 '+Number(d.score)+'점 · 실 '+Number(d.scraps)+'조각</summary>'+esc((d.story||notes.slice(0,d.heard)).join(' '))+'</details>').join(''))+btn('close','닫기')+'</dialog>');$('dialog').onclose=()=> $('dialog')?.remove();$('dialog').showModal();break;
  case 'close':$('dialog').close();break;
  case 'home':state=fresh();go('title');break;
  case 'resume':case 'tomorrow':case 'start':
@@ -526,7 +532,7 @@ app.addEventListener('click',e=>{
 
 function road(home){
   app.innerHTML='<main class="dawn"><div><div class="dawn-label">5월 20일　오전 5시 15분　·　출근길</div><img hidden id="locals" src="neighbours.png" alt=""><img hidden id="walker" src="walker.png" alt=""><div class="road"><canvas width="960" height="660" id="street" aria-label="새벽 골목 오른쪽 끝의 사연 2층까지 걸어가세요"></canvas><div id="speech" role="status"></div></div><p id="route" aria-live="polite">방향키나 A · D로 걷거나 가고 싶은 곳을 눌러 주세요.</p><div class="walk-buttons"><button aria-label="왼쪽으로 걷기">◀</button><button id="enterShop">사연 2층까지 걷기 →</button><button aria-label="오른쪽으로 걷기">▶</button></div></div></main>';
- app.insertAdjacentHTML('beforeend',btn('skip','건너뛰기','','skip')+btn('sound',sound?'♫ 켜짐':'♫ 꺼짐','','roadSound'));
+ app.insertAdjacentHTML('beforeend',btn('skip','건너뛰기','','skip')+btn('sound',sound?'소리 끄기':'소리 켜기','','roadSound'));
  $('.dawn-label').textContent=state.day+'일차　'+(home?'19:05　퇴근길':'05:15　출근길');
  const dir=home?-1:1,end=home?-142:597,street=$('#street'),c=street.getContext('2d'),speech=$('#speech'),enter=$('#enterShop');
  const news=home?state.outcome:state.previous;
