@@ -36,6 +36,7 @@ ctx.requestAnimationFrame=f=>{ctx.frame=f;return 1};
 click('openShop');assert.equal(run('state.screen'),'entry');ctx.frame(1400);ctx.frame(3000);ctx.document.querySelector=()=>null;
 assert.equal(run('state.step'),0);
 assert.match(app.innerHTML,/한으뜸 \(49세\)/);
+for(let i=0;i<10;i++){run('setBranch('+i+')');assert.doesNotMatch(app.innerHTML,/farewell|portrait mood/);assert.match(app.innerHTML,/class="lines"/)}
 const val=s=>JSON.parse(run('JSON.stringify('+s+')'));
 assert.equal(run('STORY.length'),10);assert.equal(run('STORY.filter(b=>b.yarn!==undefined).length'),6);
 assert.equal(run('STORY.every(b=>b.choices.some(c=>c[0].includes("침묵")))'),true);
@@ -47,10 +48,10 @@ run('cut()');assert.equal(run('state.lengths[0]'),60);assert.equal(run('state.sc
 run('next(); pickClue(1); choose(0); next(); pickClue(1); choose(2); next(); pickClue(2); choose(3); next(); pickClue(2); choose(0); next(); pickClue(1); choose(1); next()');
 assert.equal(run('state.screen'),'craft');assert.equal(run('total()'),560);
 run('pattern(4); stitch(true)');assert.equal(run('state.stitches.length'),26);assert.equal(run('rem()'),40);
-run('undo(); stitch(); gift(); choose(3); next()');assert.equal(run('state.ending'),'connected');assert.equal(run('history.length'),1);
+run('undo(); stitch(); gift(); choose(3); next()');assert.equal(run('state.ending'),'connected');assert.match(app.innerHTML,/farewell/);assert.match(app.innerHTML,/class="spoken"/);assert.equal(run('history.length'),1);
 run('begin(); choose(1); next(); choose(0); next(); choose(3); next(); for(let i=3;i<9;i++){skipClue();choose(STORY[i].choices.findIndex(c=>c[2]==="good"));next()}');
-assert.equal(run('state.ending'),'missed');
+assert.equal(run('state.ending'),'missed');assert.match(app.innerHTML,/farewell/);assert.match(app.innerHTML,/class="spoken"/);
 run('begin(); choose(1); next(); choose(0); next(); choose(3); next(); for(let i=3;i<6;i++){pickClue(STORY[i].clue);choose(STORY[i].choices.findIndex(c=>c[2]==="bad"));cut();next()}');
-assert.equal(run('state.ending'),'broken');
+assert.equal(run('state.ending'),'broken');assert.match(app.innerHTML,/farewell/);assert.match(app.innerHTML,/class="spoken"/);
 for(let i=0;i<5;i++){run('state=fresh();state.screen="craft";state.lengths=[100,100,100,100,100,100];state.remaining=[...state.lengths];pattern('+i+');stitch(true)');assert.equal(run('state.stitches.length'),run('PATTERNS['+i+'].slots'));assert.equal(run('rem()'),600-run('PATTERNS['+i+'].cost'))}
 console.log('PASS: 10 branches; six clues; silence; retract; tangle/cut; all five patterns; connected, missed, broken endings.');

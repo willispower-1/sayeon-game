@@ -188,3 +188,47 @@ body{background:#1e1623}
 #street{image-rendering:pixelated}
 .scene .prompt,.scene .feedback{font-size:16px}
 @media(max-width:760px){.scene{background-size:195% auto}.scene .cue{margin:0}.scene .dialogue{margin-top:0}.cover .config{top:30%}.cover .newgame{top:22%}}
+/* Seated guest and speech */
+.scene{background:#231724 url(visit.png) left top/100% auto no-repeat}
+.scene .dialogue{margin:6% 4% 3% 46%;padding:0;background:none;outline:0;border:0;box-shadow:none;min-height:0}
+.scene .name,.scene .prompt,.scene .feedback{background:#291928f5;padding:5px 12px;border-radius:6px;color:#ffdfab;font-size:14px}
+.scene .name{margin:0 0 7px}
+.scene .prompt{margin:0 0 8px;display:table}
+.scene .lines,.scene .answertext,.ending .spoken{
+ position:relative;isolation:isolate;display:grid;gap:4px;width:fit-content;max-width:100%;
+ min-height:0;padding:13px 18px;margin:0 0 14px;
+ font-size:clamp(16px,1.2vw,18px);font-weight:500;line-height:1.6;
+ word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.01em;
+ color:#301e29;background:#fff2d6;border:2px solid #6f4140;border-radius:18px;
+ box-shadow:0 3px 0 #160b1a88,inset 0 0 0 3px #ffe2b1
+}
+.scene :is(.lines,.answertext):before,.ending .spoken:before{
+ content:'';position:absolute;left:-11px;top:24px;width:17px;height:17px;
+ background:#fff2d6;border-left:2px solid #6f4140;border-bottom:2px solid #6f4140;
+ transform:skewY(-18deg) rotate(35deg);z-index:-1
+}
+.scene .lines :is(.line,.linepick){color:inherit;font:inherit;padding:0;line-height:inherit}
+.scene .lines .linepick{border:1px solid #d5b390;border-radius:7px;background:#fffaeb;padding:5px 9px}
+.scene .lines .linepick:is(:hover,:focus-visible){color:#321627;background:#ffd18e;border-color:#963a29}
+.scene .lines .linepick:disabled{opacity:.65;text-decoration:line-through}
+.scene .choices{background:#241625ee;border:1px solid #b97754;padding:6px;border-radius:9px;gap:1px}
+.scene .choice{padding:7px 10px;font-size:clamp(15px,1.15vw,17px)}
+.scene .cue{max-width:41%}
+.ending .spoken{margin:14px 0 14px 10px}
+.farewell{animation:reveal-face .8s ease-out}
+@keyframes reveal-face{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.farewell{animation:none}}
+@media(max-width:760px){
+ .scene{background-size:165% auto;background-position:0 0;padding-top:66%}
+ .scene .cue{max-width:none;font-size:14px}
+ .scene .dialogue{margin:8px 10px 12px}
+ .scene .lines,.scene .answertext{padding:11px 14px;margin:5px 0 10px}
+ .scene :is(.lines,.answertext):before{top:-9px;left:38px;transform:rotate(135deg)}
+ .scene .choice{padding:8px;min-height:44px}
+}
+.scene .lines .linepick,.scene .choice span{word-break:keep-all;overflow-wrap:anywhere}
+@media(max-width:560px){
+ .topbar{flex-wrap:wrap;justify-content:center;gap:7px}
+ .topbar .brand small{display:none}
+ .tools .iconbtn,.brand strong{white-space:nowrap}
+}

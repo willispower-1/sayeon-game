@@ -13,10 +13,15 @@ function beep(kind='tap'){
  notes.forEach((f,i)=>{const o=audio.createOscillator(),g=audio.createGain();o.type=kind==='cut'?'square':'sine';o.frequency.value=f;g.gain.setValueAtTime(.001,t+i*.07);g.gain.exponentialRampToValueAtTime(.045,t+i*.07+.008);g.gain.exponentialRampToValueAtTime(.001,t+i*.07+.16);o.connect(g);g.connect(audio.destination);o.start(t+i*.07);o.stop(t+i*.07+.17)})}catch{}
 }
 function canvas(w,h,cls='',attrs=''){return '<canvas width="'+w+'" height="'+h+'" class="'+cls+'" '+attrs+'></canvas>'}
-function head(){return '<header class="topbar"><div class="brand">'+canvas(32,32,'brand-mark','data-yarn="5"')+'<div><strong>사연(絲緣) 있음</strong><small>UNEXPECTED KNITTING STUDIO</small></div></div><div class="tools"><button class="iconbtn" data-action="sound" aria-label="소리 전환">'+(sound?'♫ 소리 켜짐':'♪ 소리 꺼짐')+'</button><button class="iconbtn" data-action="help">도움말</button><button class="iconbtn" data-action="home">처음으로</button></div></header>'}
+function head(){
+ const play=state.screen==='play';
+ return '<header class="topbar"><span class="when">'+(play?'5월 20일　오후 · 絲緣':'사연(絲緣) 있음')+'</span><div class="tools">'+
+ (play?'<button class="iconbtn" data-action="journal">실과 수첩</button>':'')+
+ '<button class="iconbtn" data-action="settings" aria-label="메뉴 열기">☰　메뉴</button></div></header>'
+}
 function total(){return state.lengths.reduce((a,b)=>a+b,0)}
 function rem(){return state.remaining.reduce((a,b)=>a+b,0)}
-function foot(){return '<footer class="footer"><span>TEAM SUB-CHARACTER</span><span>시간 제한 없이, 천천히 들어 주세요.</span></footer>'}
+function foot(){return ''}
 function render(){
  cancelAnimationFrame(raf);
  if(state.screen==='title')return renderTitle();
@@ -30,9 +35,9 @@ function renderOpening(){
   app.innerHTML='<main class="ready"><div class="title-inner">'+canvas(48,45,'title-yarn','data-yarn="5"')+'<div class="kicker">5월 20일 · 오전 5시 20분</div><p>불부터 켜고, 가방은 카운터 밑에.<br>가게 열기 전에 어제 들어온 실부터 풀어 볼까?<br>노란색은 창가에 놓아야겠다.</p><button class="action start" data-action="openShop">오전 10시 · 영업 중으로 팻말 뒤집기</button></div></main>';
   drawSmall();return
  }
- app.innerHTML='<main class="dawn"><div><div class="dawn-label">5월 20일　오전 5시 15분　·　출근길</div><img hidden id="walker" src="walker.png" alt=""><div class="road"><canvas width="960" height="660" id="street" aria-label="새벽 골목 오른쪽 끝의 絲緣(사연) 2층까지 걸어가세요"></canvas><div id="speech" role="status"></div></div><p id="route" aria-live="polite">방향키나 A · D로 걷거나 가고 싶은 곳을 눌러 주세요.</p><div class="walk-buttons"><button aria-label="왼쪽으로 걷기">◀</button><button id="enterShop">絲緣(사연) 2층까지 걷기 →</button><button aria-label="오른쪽으로 걷기">▶</button></div></div></main>';
+ app.innerHTML='<main class="dawn"><div><div class="dawn-label">5월 20일　오전 5시 15분　·　출근길</div><img hidden id="locals" src="neighbours.png" alt=""><img hidden id="walker" src="walker.png" alt=""><div class="road"><canvas width="960" height="660" id="street" aria-label="새벽 골목 오른쪽 끝의 絲緣(사연) 2층까지 걸어가세요"></canvas><div id="speech" role="status"></div></div><p id="route" aria-live="polite">방향키나 A · D로 걷거나 가고 싶은 곳을 눌러 주세요.</p><div class="walk-buttons"><button aria-label="왼쪽으로 걷기">◀</button><button id="enterShop">絲緣(사연) 2층까지 걷기 →</button><button aria-label="오른쪽으로 걷기">▶</button></div></div></main>';
  const street=$('#street');if(!street)return;
- const sprite=document.querySelector('#walker');const ctx=street.getContext('2d');ctx.setTransform(3,0,0,3,0,0);const enter=$('#enterShop'),hint=$('#route');
+ const locals=document.querySelector('#locals'),sprite=document.querySelector('#walker');const ctx=street.getContext('2d');ctx.setTransform(3,0,0,3,0,0);const enter=$('#enterShop'),hint=$('#route');
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  let x=-142,cam=-195,face=1,dir=0,target=null,travel=0,last=null,door=null,near=false;
  const speech=$('#speech');
@@ -46,7 +51,7 @@ function renderOpening(){
   [282,[[367,'두부야, 또 빵집이야?'],[419,'오늘도 냄새 맡고 왔네.'],[367,'얘가 길을 다 외웠어요.']]]
  ];
  let elapsed=0,active=null;
- function streetText(dt){
+ function streetText(dt,crop,visible){
   boards.forEach((el,i)=>el.style.left=(signs[i][0]-cam)/3.2+'%');
   const chat=chats.find(([start])=>x>=start&&x<start+205);
   if(chat!==active){elapsed=0;active=chat}
@@ -55,9 +60,10 @@ function renderOpening(){
   const line=part?.[1]||'';
   if(speech.textContent!==line)speech.textContent=line;
   if(part){
-   const pos=(part[0]-cam)/3.2;
-   speech.style.left=Math.min(66,Math.max(34,pos))+'%';
-   speech.style.setProperty('--tail', (pos-Math.min(66,Math.max(34,pos)))+'%')
+   const pos=part[0]-cam;
+   const center=Math.max(crop+visible*.34,Math.min(crop+visible*.66,pos));
+   speech.style.left=center/3.2+'%';
+   speech.style.setProperty('--tail',Math.max(-42,Math.min(42,(pos-center)*100/Math.max(1,visible*.55)))+'%')
   }
  }
  const move=d=>{dir=d;target=null};
@@ -108,14 +114,18 @@ function renderOpening(){
    }
   }
   cam=Math.round(Math.max(-195,Math.min(395,x-108)));
+  // Keep the walking character in the visible part of the panorama on narrow screens.
+  const visible=Math.min(320,320*(window.innerWidth||960)/(street.clientWidth||960));
+  const crop=Math.max(0,Math.min(320-visible,x-cam-visible*.4));
+  street.parentElement.style?.setProperty('--crop',(-crop/3.2)+'%');
   street.style.backgroundPositionX=(cam+195)*100/595+'%';
-  streetText(dt);
-  drawStreet(ctx,cam,x,face,moving?travel:0,door,reduced?0:now/1000,sprite,reduced);
+  streetText(dt,crop,visible);
+  drawStreet(ctx,cam,x,face,moving?travel:0,door,reduced?0:now/1000,sprite,reduced,locals);
   raf=requestAnimationFrame(frame)
  }
  raf=requestAnimationFrame(frame)
 }
-function drawStreet(c,cam,x,face,travel,door,t,sprite,reduced){
+function drawStreet(c,cam,x,face,travel,door,t,sprite,reduced,locals){
  const box=(a,b,w,h,col)=>{c.fillStyle=col;c.fillRect(Math.round(a),Math.round(b),Math.round(w),Math.round(h))};
  const dot=(a,b,r,col)=>pixelCircle(c,Math.round(a),Math.round(b),r,col);
  const ink='#29263f',slate='#484463',gold='#ffda91',rose='#ed987c';
@@ -126,28 +136,16 @@ function drawStreet(c,cam,x,face,travel,door,t,sprite,reduced){
   const w=Math.round(26*Math.min(1,door*2));
   box(610-w,83,w,34,'#ffe0a1');box(609-w,83,2,34,wood)
  }
- c.save();c.translate(0,39);
- // Neighbours on the far side of the pavement
- for(const a of [123,155,367,419]){
-  c.save();if(a===123||a===367){c.translate(a*2,0);c.scale(-1,1)}
-  const coat=({123:mint,155:'#db8ca2',367:'#9ea6ca',419:cream})[a];
-  box(a-9,134,18,2,slate);
-  for(const dx of [-5,2]){box(a+dx,124,4,10,ink);box(a+dx-1,132,6,3,wood)}
-  box(a-7,112,14,14,ink);box(a-6,112,12,12,coat);box(a-8,114,3,8,coat);
-  dot(a,106,8,ink);box(a-6,104,11,8,'#ffbd90');box(a-4,106,2,2,ink);
-  if(a!==419){box(a-7,99,14,5,'#7973a4');box(a-10,103,16,2,'#b5a5cc');box(a+5,114,5,10,wood)}
-  else{box(a-9,101,18,3,cream);box(a-6,97,12,5,cream);box(a-5,116,9,9,cream);box(a-11,118,10,8,'#bd7450');box(a-10,116,8,3,gold)}
-  c.restore()
+ // Five transparent sprites share the same ground line as the player.
+ if(locals.naturalWidth){
+  c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
+  const cell=locals.naturalWidth/5,scale=42/locals.naturalHeight;
+  for(const [i,a] of [123,155,367,419,391].entries()){
+   const bottom=i===4?175:172;
+   c.fillStyle='#180d2777';c.beginPath();c.ellipse(a,bottom,8,1.3,0,0,Math.PI*2);c.fill();
+   c.drawImage(locals,i*cell,0,cell,locals.naturalHeight,a-cell*scale/2,bottom-39.7,cell*scale,42)
+  }
  }
- c.save();c.translate(78,0);
- const wag=Math.round(Math.sin(t*9)*2);
- box(265,135,25,2,slate);box(268,123,17,9,'#d58749');
- for(const a of [269,279])box(a,130,4,5,cream);
- dot(284,123+wag,4,cream);dot(283,124+wag,2,'#d58749');
- box(266,114,3,6,wood);box(274,114,3,6,wood);dot(271,122,7,'#edaa5c');
- box(263,123,10,5,cream);box(262,123,3,2,ink);box(268,120,2,2,ink);box(266,128,10,2,'#c84e52');
- c.restore();
- c.restore();
  // Foot positions follow the apartment steps and the shop staircase.
  const descent=Math.min(1,Math.max(0,(x+110)/102));
  const climb=Math.min(1,Math.max(0,(x-486)/94));
@@ -172,16 +170,10 @@ function drawStreet(c,cam,x,face,travel,door,t,sprite,reduced){
  c.restore();
  if(door>1.04){c.globalAlpha=Math.min(1,(door-1.04)*2);box(0,0,320,220,'#ffe8bb');c.globalAlpha=1}
 }
-function guestMood(){
- if(state.ending)return state.ending==='connected'?'joy':state.ending==='broken'?'hurt':'smile';
- if(state.phase==='tangled'||state.reply?.[2]==='bad')return 'hurt';
- if(state.reply?.[2]==='good'&&state.step>1&&state.step<8)return 'soft';
- return ['curious','smile','smile','soft','sleepy','curious','sleepy','hurt','joy','smile'][state.step]
-}
-function roomArt(){
- if(state.screen==='ending')return state.ending==='connected'?'<img class="farewell" src="farewell.png" alt="담요를 두르고 미소 짓는 한으뜸">':'<div class="farewell mood hurt"></div>';
- if(state.step===0&&state.phase==='intro')return '';
- return '<div class="portrait mood '+guestMood()+'" role="img" aria-label="한으뜸"></div>'
+function endingPortrait(){
+ if(state.ending==='connected')return '<img class="farewell" src="farewell.png" alt="담요를 두르고 미소 짓는 한으뜸">';
+ const hurt=state.ending==='broken';
+ return '<div role="img" aria-label="한으뜸의 얼굴" class="farewell mood '+(hurt?'hurt':'thoughtful')+'"></div>'
 }
 function customerArrival(){
  state.screen='entry';
@@ -216,7 +208,10 @@ function renderPlay(){
  if(state.phase==='intro'){
   inner='<div class="lines">'+b.lines.map(l=>'<div class="line">'+esc(l)+'</div>').join('')+'</div>'+choices(b);
  }else if(state.phase==='search'){
-  inner='<div class="prompt">마음에 걸리는 말에 주목하세요. · 남은 기회 '+state.attempts+'회</div><div class="lines">'+b.lines.map((l,i)=>'<button class="linepick" data-action="clue" data-i="'+i+'" '+(state.wrong.includes(i)?'disabled':'')+'>'+esc(l)+'</button>').join('')+'</div>'+(state.feedback?'<div class="feedback" role="status">'+esc(state.feedback)+'</div>':'')+'<div class="actions"><button class="subaction" data-action="skip">그냥 듣기</button></div>';
+  inner='<div class="prompt">마음에 걸리는 구절을 눌러 보세요　·　'+state.attempts+'번 남음</div><div class="lines">'+b.lines.map((l,i)=>state.wrong.includes(i)
+    ?'<span class="passed">'+esc(l)+'</span>'
+    :'<span class="linepick" role="button" tabindex="0" data-action="clue" data-i="'+i+'">'+esc(l)+'</span>').join(' ')+'</div>'
++(state.feedback?'<div class="feedback" role="status">'+esc(state.feedback)+'</div>':'')+'<div class="actions"><button class="subaction" data-action="skip">그냥 듣기</button></div>';
  }else if(state.phase==='answer'){
   inner='<div class="prompt">'+(state.found[b.yarn]?'실마리를 발견했습니다. 어떤 대답을 건넬까요?':'어떤 대답을 건넬까요?')+'</div><div class="answertext">'+esc(b.question)+'</div>'+choices(b);
  }else if(state.phase==='tangled'){
@@ -225,7 +220,7 @@ function renderPlay(){
   inner='<div class="answertext">'+esc(state.reply[1])+'</div>'+(state.feedback?'<div class="feedback" role="status">'+esc(state.feedback)+'</div>':'')+'<div class="actions"><button class="action" data-action="next">'+(state.step===9?'선물 건네기':state.step===8?'작업대 보기':'계속 이야기하기')+'</button></div>';
  }
  const cue=state.phase==='tangled'?'으뜸 씨가 잠시 시선을 내린다.':state.phase==='response'&&state.reply?.[0]?.includes('침묵')?'잠시 말없이 찻잔을 바라보는 시간이 흐른다.':b.cue;
- app.innerHTML='<main class="game">'+head()+'<div class="layout"><section class="scene">'+roomArt()+'<div class="scene-meta">5월 20일 <span>오후, 絲緣</span></div><div class="cue">'+esc(cue)+'</div><article class="dialogue" aria-live="polite"><span class="name">'+b.speaker+'</span>'+(state.motion!=='idle'?'<div class="mobile-yarn">'+canvas(172,84,'','data-motion="mobile"')+'</div>':'')+inner+'</article></section>'+sidebar()+'</div>'+foot()+'</main>';
+ app.innerHTML='<main class="game visit">'+head()+'<div class="layout"><section class="scene"><div class="scene-meta">5월 20일 <span>오후, 絲緣</span></div><div class="cue">'+esc(cue)+'</div><article class="dialogue" aria-live="polite"><span class="name">'+b.speaker+'</span>'+(state.motion!=='idle'?'<div class="mobile-yarn">'+canvas(172,84,'','data-motion="mobile"')+'</div>':'')+inner+'</article></section></div>'+foot()+'</main>';
  drawSmall();drawMotion();
 }
 function begin(){state=fresh();state.screen='play';setBranch(0)}
@@ -264,7 +259,7 @@ function next(){
 }
 function renderCraft(){
  const p=state.pattern===null?null:PATTERNS[state.pattern];
- let html='<main class="game">'+head()+'<section class="craft"><div class="craft-header"><div><h1>뜨개 작업대</h1><p>'+(!p?'남은 실로 만들 수 있는 도안을 골라 주세요.':'실을 골라 한 코씩 작품에 넣어 주세요.')+'</p></div><strong>'+rem()+' / '+total()+' 단위</strong></div><div class="craft-grid"><div class="workmat"><div class="loom">'+canvas(160,120,'','id="work-canvas"')+'</div><div class="instruction">'+(p?'선택한 실로 뜨개 코를 하나씩 완성할 수 있어요.':'도안의 실제 모습이 이곳에 표시됩니다.')+'</div>'+(p?'<div class="stitches">'+state.stitches.length+' / '+p.slots+' 코</div><div class="craft-actions"><button class="action" data-action="stitch" '+(state.stitches.length===p.slots?'disabled':'')+'>한 코 뜨기</button><button class="subaction" data-action="undo" '+(!state.stitches.length?'disabled':'')+'>한 코 되돌리기</button><button class="subaction" data-action="auto" '+(state.stitches.length===p.slots?'disabled':'')+'>나머지 자동으로 뜨기</button></div>':'')+'</div><div class="panel"><h2>'+(p?'실 고르기':'도안 수첩')+'</h2>';
+ let html='<main class="game making">'+head()+'<section class="craft"><div class="craft-header"><div><h1>뜨개 작업대</h1><p>'+(!p?'남은 실로 만들 수 있는 도안을 골라 주세요.':'실을 골라 한 코씩 작품에 넣어 주세요.')+'</p></div><strong>'+rem()+' / '+total()+' 단위</strong></div><div class="craft-grid"><div class="workmat"><div class="loom">'+canvas(160,120,'','id="work-canvas"')+'</div><div class="instruction">'+(p?'선택한 실로 뜨개 코를 하나씩 완성할 수 있어요.':'도안의 실제 모습이 이곳에 표시됩니다.')+'</div>'+(p?'<div class="stitches">'+state.stitches.length+' / '+p.slots+' 코</div><div class="craft-actions"><button class="action" data-action="stitch" '+(state.stitches.length===p.slots?'disabled':'')+'>한 코 뜨기</button><button class="subaction" data-action="undo" '+(!state.stitches.length?'disabled':'')+'>한 코 되돌리기</button><button class="subaction" data-action="auto" '+(state.stitches.length===p.slots?'disabled':'')+'>나머지 자동으로 뜨기</button></div>':'')+'</div><div class="panel"><h2>'+(p?'실 고르기':'도안 수첩')+'</h2>';
  if(!p){html+='<div class="patterns">'+PATTERNS.map((pp,i)=>'<button class="pattern" data-action="pattern" data-i="'+i+'" '+(total()<pp.cost?'disabled':'')+'>'+canvas(96,74,'','data-preview="'+i+'"')+'<span><strong>'+pp.name+'</strong><small>'+pp.desc+' · '+pp.cost+' 단위</small></span><span class="locked">'+(total()<pp.cost?'잠김':'만들기')+'</span></button>').join('')+'</div>'}
  else{html+='<div class="palette">'+YARNS.map((y,i)=>'<button class="swatch '+(state.active===i?'selected':'')+'" data-action="color" data-i="'+i+'" '+(state.remaining[i]<20?'disabled':'')+'>'+canvas(38,34,'','data-yarn="'+i+'"')+'<small>'+esc(y.name)+'</small><strong>'+state.remaining[i]+'</strong></button>').join('')+'</div><div class="actions"><button class="subaction" data-action="patterns">도안 다시 고르기</button><button class="action" data-action="gift" '+(state.stitches.length!==p.slots?'disabled':'')+'>'+(state.stitches.length===p.slots?'완성 · 선물하기':'작품 완성하기')+'</button></div>'}
  html+='</div></div></section>'+foot()+'</main>';app.innerHTML=html;
@@ -292,15 +287,15 @@ function end(kind){
 function renderEnding(){
  const ok=state.ending==='connected',broken=state.ending==='broken',p=ok?PATTERNS[state.pattern]:null;
  const title=ok?'이어진 실':broken?'끊어진 실':'놓쳐 버린 실마리';
- const story=ok?'<p>“저기, 다음에 올 때 뜨다 만 모자 좀 가져와도 돼요? 두 줄 뜬 거요.”</p><p>“그리고 내일은 병원에 한번 가 보려고요. 잠이 이렇게 늘었다고, 아까 여기서 얘기한 것부터 말씀드려 보죠, 뭐.”</p><p>으뜸 씨는 내가 떠 준 '+p.name+' 사진을 찍어 딸에게 보냈다. 사진 밑에 한 줄이 더 붙었다.</p><p>“이건 엄마 거야.”</p>':broken?'<p>“제가 너무 오래 붙잡고 있었죠? 이만 가 볼게요.”</p><p>으뜸 씨가 장바구니를 챙겨 일어났다. 문이 닫히고 나서야 차가 반이나 남은 게 보였다.</p>':'<p>“어머, 저 버스 타야 돼요. 차 잘 마셨어요!”</p><p>정류장으로 뛰어가는 으뜸 씨가 유리창 너머로 손을 흔들었다. 의자를 밀어 넣다가 바닥에 떨어진 실 한 가닥을 주웠다.</p>';
+ const story=ok?'<p class="spoken">“저기, 다음에 올 때 뜨다 만 모자 좀 가져와도 돼요? 두 줄 뜬 거요.”</p><p class="spoken">“그리고 내일은 병원에 한번 가 보려고요. 잠이 이렇게 늘었다고, 아까 여기서 얘기한 것부터 말씀드려 보죠, 뭐.”</p><p>으뜸 씨는 내가 떠 준 '+p.name+' 사진을 찍어 딸에게 보냈다. 사진 밑에 한 줄이 더 붙었다.</p><p class="spoken">“이건 엄마 거야.”</p>':broken?'<p class="spoken">“제가 너무 오래 붙잡고 있었죠? 이만 가 볼게요.”</p><p>으뜸 씨가 장바구니를 챙겨 일어났다. 문이 닫히고 나서야 차가 반이나 남은 게 보였다.</p>':'<p class="spoken">“어머, 저 버스 타야 돼요. 차 잘 마셨어요!”</p><p>정류장으로 뛰어가는 으뜸 씨가 유리창 너머로 손을 흔들었다. 의자를 밀어 넣다가 바닥에 떨어진 실 한 가닥을 주웠다.</p>';
  let reveal='';
  if(state.reveal){const list=YARNS.map((y,i)=>'<div class="memory" style="--thread:'+y.color+'"><strong>'+y.name+' · '+y.science+'</strong><br>'+esc(y.memory)+(state.found[i]?'':' (이번 플레이에서 미발견)')+'</div>').join('');
  reveal='<section class="reveal"><h2>마음은 언제나 같은 모습으로 아프지 않습니다.</h2><p>으뜸 씨의 이야기는 <strong>비전형적 양상을 동반한 우울증</strong>의 특징을 바탕으로 만들어졌습니다. 긍정적인 사건에 실제로 기분이 좋아져도, 다른 어려움이 사라졌다는 뜻은 아닙니다.</p><div class="memory-list">'+list+'</div><p><strong>5월 4일 → 5월 20일</strong><br>으뜸 씨의 여러 변화는 같은 시기에 시작되어 2주 이상 이어졌고 일상에도 영향을 주었습니다. 주요우울삽화의 평가에는 동일한 2주 동안의 증상, 그 수와 정도, 기능 저하 등 여러 조건이 필요합니다.</p><details><summary>비전형적 양상에 관하여</summary><p>DSM-IV-TR에서는 기분 반응성과 함께 과다수면, 식욕·체중 증가, 연마비, 오랜 거절 민감성 중 적어도 두 가지가 나타나는 것을 주요 특징으로 설명합니다. 다른 조건과 배제 기준도 있습니다. 이 게임은 진단 도구가 아닙니다. 비슷한 어려움이 지속되면 전문적인 평가가 도움이 될 수 있습니다.</p><a href="https://www.baltimorepsychologists.com/wp-content/uploads/2023/10/DSM-IV-TR.pdf#page=458" target="_blank" rel="noopener">참고: DSM-IV-TR, Atypical Features Specifier</a></details></section>'}
- app.innerHTML='<main class="game">'+head()+'<article class="ending">'+roomArt()+'<div class="overline">CHAPTER 01 · 노란 목도리</div><h1>'+title+'</h1>'+(ok?canvas(160,120,'','id="final-work"'):canvas(64,58,'','data-yarn="'+(broken?3:0)+'"'))+story+'<p><strong>자투리 실 바구니</strong> · '+(ok?rem():total()+0)+ ' + 잘라낸 실 '+state.scraps.reduce((a,b)=>a+b,0)+' 단위가 남았습니다.</p>'+reveal+'<div class="end-actions">'+(!state.reveal?'<button class="action" data-action="reveal">오늘의 이야기 다시 보기</button>':'')+'<button class="subaction" data-action="start">처음부터 다시 하기</button><button class="subaction" data-action="home">가게 닫기</button></div></article>'+foot()+'</main>';drawSmall();if(ok)drawPattern($('#final-work'),p.type,state.stitches,false)
+ app.innerHTML='<main class="game final">'+head()+'<article class="ending">'+endingPortrait()+'<div class="overline">CHAPTER 01 · 노란 목도리</div><h1>'+title+'</h1>'+(ok?canvas(160,120,'','id="final-work"'):canvas(64,58,'','data-yarn="'+(broken?3:0)+'"'))+story+'<p><strong>자투리 실 바구니</strong> · '+(ok?rem():total()+0)+ ' + 잘라낸 실 '+state.scraps.reduce((a,b)=>a+b,0)+' 단위가 남았습니다.</p>'+reveal+'<div class="end-actions">'+(!state.reveal?'<button class="action" data-action="reveal">오늘의 이야기 다시 보기</button>':'')+'<button class="subaction" data-action="start">처음부터 다시 하기</button><button class="subaction" data-action="home">가게 닫기</button></div></article>'+foot()+'</main>';drawSmall();if(ok)drawPattern($('#final-work'),p.type,state.stitches,false)
 }
 function dialog(type){
  let content='';
- if(type==='settings')content='<h2>설정</h2><div class="actions"><button class="action" data-action="sound">'+(sound?'소리 끄기':'소리 켜기')+'</button><button class="subaction" data-action="help">플레이 방법</button><button class="subaction" data-action="gallery">작품 수첩</button></div>';else if(type==='help')content='<h2>絲緣 이용 방법</h2><ol><li>손님의 이야기를 읽고 대답하세요. 침묵하기도 때에 따라 좋은 선택이에요.</li><li>특별한 말에 주목할 기회가 오면, 문장을 선택하세요. 기회는 두 번입니다.</li><li>실이 풀려 나오면 대답에 따라 실을 온전히 감거나 엉킨 부분을 잘라내세요.</li><li>모은 실로 도안을 고르고 색을 배치해 선물을 완성합니다.</li></ol><p>시간 제한은 없습니다. 작은 작품에도 긴 이야기가 담길 수 있어요.</p>';
+ if(type==='journal')content=sidebar();else if(type==='settings')content='<h2>설정</h2><div class="actions"><button class="action" data-action="sound">'+(sound?'소리 끄기':'소리 켜기')+'</button><button class="subaction" data-action="help">플레이 방법</button><button class="subaction" data-action="gallery">작품 수첩</button>'+(state.screen==='title'?'':'<button class="subaction" data-action="home">처음으로</button>')+'</div>';else if(type==='help')content='<h2>絲緣 이용 방법</h2><ol><li>손님의 이야기를 읽고 대답하세요. 침묵하기도 때에 따라 좋은 선택이에요.</li><li>특별한 말에 주목할 기회가 오면, 문장을 선택하세요. 기회는 두 번입니다.</li><li>실이 풀려 나오면 대답에 따라 실을 온전히 감거나 엉킨 부분을 잘라내세요.</li><li>모은 실로 도안을 고르고 색을 배치해 선물을 완성합니다.</li></ol><p>시간 제한은 없습니다. 작은 작품에도 긴 이야기가 담길 수 있어요.</p>';
  else if(type==='gallery')content='<h2>작품 수첩</h2><div class="patterns">'+history.slice().reverse().map((h,i)=>'<div class="pattern">'+canvas(96,74,'','data-history="'+(history.length-1-i)+'"')+'<span><strong>'+esc(PATTERNS[h.pattern]?.name||'뜨개 작품')+'</strong><small>'+esc(h.date)+' · 남은 실 '+h.remaining+' 단위</small></span></div>').join('')+'</div>';
  else content='<h2>가게를 닫을까요?</h2><p>지금 진행 중인 이야기와 작업은 저장되지 않습니다. 완성한 작품은 수첩에 남아요.</p><div class="actions"><button class="action" data-action="confirmhome">처음으로</button></div>';
  app.insertAdjacentHTML('beforeend','<div class="modal" role="dialog" aria-modal="true" aria-label="도움말 또는 확인"><div class="modalbox">'+content+'<div class="actions"><button class="subaction" data-action="close">닫기</button></div></div></div>');drawSmall();$('.modal button')?.focus()
@@ -309,10 +304,10 @@ app.addEventListener('click',e=>{
  const b=e.target.closest('[data-action]');if(!b||b.disabled)return;
  const a=b.dataset.action,i=Number(b.dataset.i);
  switch(a){
- case 'settings':dialog('settings');break;case 'start':state=fresh();state.screen='arrival';render();break;
+ case 'journal':dialog('journal');cancelAnimationFrame(raf);drawMotion();break;case 'settings':dialog('settings');break;case 'start':state=fresh();state.screen='arrival';render();break;
  
  case 'openShop':customerArrival();break;case 'welcome':begin();break;case 'sound':sound=!sound;render();break;
- case 'home':if(state.screen==='title')break;if(state.screen==='ending'){state=fresh();render()}else dialog('home');break;
+ case 'home':document.querySelector('.modal')?.remove();if(state.screen==='title')break;if(state.screen==='ending'){state=fresh();render()}else dialog('home');break;
  case 'confirmhome':state=fresh();render();break;case 'close':$('.modal')?.remove();break;
  case 'help':document.querySelector('.modal')?.remove();dialog('help');break;case 'gallery':document.querySelector('.modal')?.remove();dialog('gallery');break;
  case 'clue':pickClue(i);break;case 'skip':skipClue();break;case 'answer':choose(i);break;case 'next':next();break;case 'cut':cut();break;
@@ -322,6 +317,7 @@ app.addEventListener('click',e=>{
  }
 });
 document.addEventListener('keydown',e=>{if($('.modal')){if(e.key==='Escape')$('.modal').remove();return}
+ if(e.target?.matches?.('.linepick')&&['Enter',' '].includes(e.key)){e.preventDefault();e.target.click();return}
  if(state.screen==='play'&&['1','2','3','4'].includes(e.key)){const i=Number(e.key)-1;if(state.phase==='search')$('.linepick[data-i="'+i+'"]')?.click();else if(['intro','answer'].includes(state.phase))$('.choice[data-i="'+i+'"]')?.click()}
  if(e.code==='Space'&&e.target===document.body&&state.screen==='craft'){e.preventDefault();stitch()}
 });
@@ -334,8 +330,9 @@ function drawMotion(){
  const cs=[...document.querySelectorAll('canvas[data-motion]')];if(!cs.length)return;const c=cs[0],ctx=c.getContext('2d'),w=c.width,h=c.height,start=performance.now(),mode=state.motion,y=YARNS[state.motionYarn]||YARNS[0];
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  function frame(now){
- const ms=reduced?1200:now-start,p=Math.min(1,ms/780);ctx.clearRect(0,0,w,h);ctx.fillStyle='#d3b38f';ctx.fillRect(0,0,w,h);
+ const ms=reduced?1200:now-start,p=Math.min(1,ms/780);ctx.clearRect(0,0,w,h);if(c.dataset.motion==='side'){ctx.fillStyle='#d3b38f';ctx.fillRect(0,0,w,h);
  for(let j=9;j<h;j+=16){ctx.fillStyle='#bb987b66';ctx.fillRect(0,j,w,1);ctx.fillStyle='#e0c2a1';ctx.fillRect(0,j+1,w,1)}
+ }
  if(mode==='idle'){pixelEllipse(ctx,86,39,26,17,'#bea183');pixelEllipse(ctx,86,38,23,14,'#d8b999');for(let j=0;j<4;j++)line(ctx,70,31+j*4,101,36+j*3,'#ac8b71',1)}
  else if(mode==='retract'||mode==='missed'){let q=mode==='missed'?Math.max(0,1-p):Math.sin(p*Math.PI);let len=60*q;ctx.fillStyle='#fff5db';ctx.fillRect(68,8,36,14);line(ctx,74,14,97,14,'#b7a18a',1);let last=[86,22];for(let i=0;i<=len;i++){const a=[Math.round(86+Math.sin(i*.12)*12),22+i];line(ctx,...last,...a,y.dark,2);last=a}}
  else{
