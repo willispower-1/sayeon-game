@@ -598,3 +598,9 @@ dialog.threadNotes{margin:auto;width:min(38em,78vw);max-height:80dvh;box-sizing:
 /* Scene lettering and spoken dialogue */
 #app.chapter,#app.chapter button,#app.chapter dialog,#app.chapter .wood span,#app.chapter .rig span,dialog.threadNotes,.threadNotes header button,.threadNotes footer{font-family:GyunTitle,serif;font-weight:700}
 #app.chapter :is(.rpg p,#speech,.saying.spoken p),#app.chapter button:is([data-action=talkChoice],[data-action=answer],[data-action=clue]),.threadNotes .transcript{font-family:Pretendard,sans-serif;font-weight:500}
+
+#app.chapter{--shade:0 1px 1px #180c18,0 0 3px #180c18;font-synthesis:none;letter-spacing:normal}
+#app.chapter :is(.start h1,.readout,.hud,.plans,.noteTabs){letter-spacing:.015em}
+#app.chapter .noteTabs button{font-size:clamp(min(13px,1.75vw),1.45vw,26px);text-shadow:none;color:#fff1d6}
+#app.chapter .readout{font-size:max(min(14px,1.75vw),1.65vw);text-shadow:0 1px 1px #180c18}
+#app.chapter .openingText{text-shadow:var(--shade)}
