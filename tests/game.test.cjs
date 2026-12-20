@@ -33,7 +33,7 @@ ctx.requestAnimationFrame=()=>1;
 
 ctx.document.querySelector=q=>q==='.pixel-room'?street:null;
 ctx.requestAnimationFrame=f=>{ctx.frame=f;return 1};
-click('openShop');assert.equal(run('state.screen'),'entry');ctx.frame(1400);ctx.frame(3000);ctx.document.querySelector=()=>null;
+click('openShop');assert.equal(run('state.screen'),'entry');ctx.frame(1400);ctx.frame(3000);assert.equal(run("state.screen"),"tea");click("serve");ctx.document.querySelector=()=>null;
 assert.equal(run('state.step'),0);
 assert.match(app.innerHTML,/한으뜸 \(49세\)/);
 for(let i=0;i<10;i++){run('setBranch('+i+')');assert.doesNotMatch(app.innerHTML,/farewell|portrait mood/);assert.match(app.innerHTML,/class="lines"/)}
@@ -48,7 +48,7 @@ run('cut()');assert.equal(run('state.lengths[0]'),60);assert.equal(run('state.sc
 run('next(); pickClue(1); choose(0); next(); pickClue(1); choose(2); next(); pickClue(2); choose(3); next(); pickClue(2); choose(0); next(); pickClue(1); choose(1); next()');
 assert.equal(run('state.screen'),'craft');assert.equal(run('total()'),560);
 run('pattern(4); stitch(true)');assert.equal(run('state.stitches.length'),26);assert.equal(run('rem()'),40);
-run('undo(); stitch(); gift(); choose(3); next()');assert.equal(run('state.ending'),'connected');assert.match(app.innerHTML,/farewell/);assert.match(app.innerHTML,/class="spoken"/);assert.equal(run('history.length'),1);
+run('undo(); stitch(); gift(); choose(3); next()');assert.equal(run('state.ending'),'connected');assert.match(app.innerHTML,/farewell/);assert.match(app.innerHTML,/class="spoken"/);assert.equal(run('history.length'),1);click('blanket');assert.equal(run('state.screen'),'blanket');
 run('begin(); choose(1); next(); choose(0); next(); choose(3); next(); for(let i=3;i<9;i++){skipClue();choose(STORY[i].choices.findIndex(c=>c[2]==="good"));next()}');
 assert.equal(run('state.ending'),'missed');assert.match(app.innerHTML,/farewell/);assert.match(app.innerHTML,/class="spoken"/);
 run('begin(); choose(1); next(); choose(0); next(); choose(3); next(); for(let i=3;i<6;i++){pickClue(STORY[i].clue);choose(STORY[i].choices.findIndex(c=>c[2]==="bad"));cut();next()}');

@@ -141,3 +141,12 @@ button{font-family:inherit}
 @media(min-aspect-ratio:2/1){.cover{align-self:flex-start}.dawn .road{top:70%;transform:translate(var(--crop,0%),-74%)}}
 @media(max-aspect-ratio:1/1){.visit .scene:before{background:linear-gradient(transparent 21%,#1e1125bd 50%,#180f21ed 78%),url(visit.png) 24% top/auto 100dvh no-repeat,#211426}}
 .visit .scene .cue{word-break:keep-all;text-wrap:pretty}
+
+/* Scene-space yarn is aligned to the winder, independent of the text column. */
+.visit .scene .mobile-yarn{position:fixed;inset:0;width:100vw;height:100dvh;display:block;pointer-events:none;z-index:1;overflow:hidden}
+.visit .scene .mobile-yarn canvas{display:block;width:100%;height:100%;image-rendering:auto}
+
+.visit .scene .choices,.visit .scene .cue,.visit .scene .actions,.visit .scene .prompt,.visit .scene .feedback{z-index:2}
+.visit .scene :is(.choices,.actions,.prompt,.feedback){position:relative}
+
+.story-home{position:fixed;z-index:3;top:12px;right:18px;color:#ffe8bd;text-shadow:0 1px 5px #160a17;text-decoration:none;padding:8px}

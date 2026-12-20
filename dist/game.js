@@ -23,6 +23,8 @@ function total(){return state.lengths.reduce((a,b)=>a+b,0)}
 function rem(){return state.remaining.reduce((a,b)=>a+b,0)}
 function foot(){return ''}
 function render(){
+ window.Sayeon?.show(state);
+ if(["tea","sample","blanket","reflection"].includes(state.screen)){cancelAnimationFrame(raf);return interlude()}
  cancelAnimationFrame(raf);
  if(state.screen==='title')return renderTitle();
  if(['arrival','inside'].includes(state.screen))return renderOpening();
@@ -171,25 +173,40 @@ function drawStreet(c,cam,x,face,travel,door,t,sprite,reduced,locals){
  if(door>1.04){c.globalAlpha=Math.min(1,(door-1.04)*2);box(0,0,320,220,'#ffe8bb');c.globalAlpha=1}
 }
 function endingPortrait(){
- if(state.ending==='connected')return '<img class="farewell" src="farewell.png" alt="담요를 두르고 미소 짓는 한으뜸">';
- const hurt=state.ending==='broken';
- return '<div role="img" aria-label="한으뜸의 얼굴" class="farewell mood '+(hurt?'hurt':'thoughtful')+'"></div>'
+ return '<div class="farewell" role="img" aria-label="한으뜸 씨가 고개를 든다"></div>'
 }
 function customerArrival(){
- state.screen='entry';
- app.innerHTML='<main class="arrival"><div class="visitor"></div><div class="entry-text">딸랑. 문이 열리고 젖은 우산 냄새가 난다.<button class="action" data-action="welcome">손님 맞이하기</button></div></main>';
- if(matchMedia('(prefers-reduced-motion: reduce)').matches){begin();return}
- const start=performance.now();beep('bell');
+ state.screen='entry';window.Sayeon?.show(state);
+ app.innerHTML='<main class="moment"><p>문을 여니 빗소리가 더 가까워졌다.</p><button data-action="welcome">손님 맞이하기</button></main>';
+ beep('bell');
+ const start=performance.now();
  function arrive(now){
   if(state.screen!=='entry')return;
-  if(now-start<2900)raf=requestAnimationFrame(arrive);else begin()
+  if(now-start<1500&&!matchMedia('(prefers-reduced-motion: reduce)').matches)raf=requestAnimationFrame(arrive);
+  else{state.screen='tea';render()}
  }
- arrive(start)
+ raf=requestAnimationFrame(arrive)
 }
 function renderTitle(){
- app.innerHTML='<main class="opening"><div class="cover"><img src="title.png" alt="사연(絲緣) 있음"><button class="newgame" aria-label="새 이야기" data-action="start"></button><button class="config" aria-label="설정" data-action="settings"></button></div></main>'
+ app.innerHTML='<main class="studio-title"><h1>사연<span>(絲緣)</span> 있음</h1><button data-action="start">새 이야기</button><button data-action="settings">설정</button></main>'
 }
-
+function interlude(){
+ const keyed=(action,label)=>'<button data-action="'+action+'">'+label+'</button>';
+ let body='';
+ if(state.screen==='tea')body='<p>5월 20일 오후</p><p>비를 피해 들어온 손님이 창가에 앉았다.</p>'+keyed('serve','따뜻한 차 건네기');
+ if(state.screen==='sample'){
+  body='<article class="memory-page"><h2>한으뜸 <small>49세</small></h2><p>5월 20일　비</p><img src="assets/characters/portrait-shadow.webp" alt="한으뜸"><p>'+YARNS.filter((_,i)=>state.found[i]).map(y=>esc(y.name)).join(' · ')+'</p></article>'+
+   '<section class="sample-actions"><p>'+STORY.filter(b=>state.found[b.yarn]).map(b=>'<span style="--thread:'+YARNS[b.yarn].color+'">'+esc(b.lines[b.clue])+'</span>').join('')+'</p>'+keyed(state.sampleCut?'pin':'snip',state.sampleCut?'실 한 가닥을 수첩에 꽂기':'쪽가위로 실 끝 자르기')+'</section>'
+ }
+ if(state.screen==='blanket'){
+  const complete=state.joined.length===state.found.filter(Boolean).length;
+  body='<p>한으뜸 씨가 돌아간 뒤, 수첩을 다시 펼쳤다.</p><h2>오늘의 조각을 담요에 잇기</h2><div class="patches">'+YARNS.map((y,i)=>!state.found[i]?'':'<button class="memory-card" data-action="join" data-i="'+i+'" '+(state.joined.includes(i)?'disabled':'')+' style="--shade:'+y.color+'">'+esc(y.name)+'</button>').join('')+'</div>'+(complete?keyed('wrap','마지막 코를 뜨고 담요 두르기'):'')
+ }
+ if(state.quiltPhase==='wrapping'&&state.screen==='blanket')body='';
+ if(state.screen==='reflection')body='<p>가게 불을 끄기 전에, 나도 잠깐 앉았다.</p>'+keyed('record','오늘의 기록 보기')+keyed('backTitle','처음으로');
+ app.innerHTML='<main class="moment '+state.screen+'">'+body+'</main>';
+ window.Sayeon?.redrawEffects()
+}
 function notebook(){
  const seen=YARNS.map((y,i)=>state.found[i]?'<div class="memory" style="--thread:'+y.color+'">'+esc(y.memory)+'</div>':'').join('');
  const dates=Array.from({length:17},(_,i)=>i+4).map(d=>'<span class="day '+(d===20?'today':state.found.slice(0,4).some(Boolean)?'mark':'')+'">'+d+'</span>').join('');
@@ -217,16 +234,16 @@ function renderPlay(){
  }else if(state.phase==='tangled'){
   inner='<div class="answertext">'+esc(state.reply[1])+'</div><div class="feedback">실의 엉킨 부분만 잘라내면 남은 실을 사용할 수 있어요.</div><div class="actions"><button class="action" data-action="cut">✂ 엉킨 실 잘라내기</button></div>';
  }else if(state.phase==='response'){
-  inner='<div class="answertext">'+esc(state.reply[1])+'</div>'+(state.feedback?'<div class="feedback" role="status">'+esc(state.feedback)+'</div>':'')+'<div class="actions"><button class="action" data-action="next">'+(state.step===9?'선물 건네기':state.step===8?'작업대 보기':'계속 이야기하기')+'</button></div>';
+  inner='<div class="answertext">'+esc(state.reply[1])+'</div>'+(state.feedback?'<div class="feedback" role="status">'+esc(state.feedback)+'</div>':'')+'<div class="actions"><button class="action" data-action="next">'+(state.step===9?'선물 건네기':state.step===8&&total()>=80?'수첩 펼치기':state.step===8?'이야기 마치기':'계속 이야기하기')+'</button></div>';
  }
  const cue=state.phase==='tangled'?'으뜸 씨가 잠시 시선을 내린다.':state.phase==='response'&&state.reply?.[0]?.includes('침묵')?'잠시 말없이 찻잔을 바라보는 시간이 흐른다.':b.cue;
  app.innerHTML='<main class="game visit">'+head()+'<div class="layout"><section class="scene"><div class="scene-meta">5월 20일 <span>오후, 絲緣</span></div><div class="cue">'+esc(cue)+'</div><article class="dialogue" aria-live="polite"><span class="name">'+b.speaker+'</span>'+(state.motion!=='idle'?'<div class="mobile-yarn">'+canvas(172,84,'','data-motion="mobile"')+'</div>':'')+inner+'</article></section></div>'+foot()+'</main>';
  drawSmall();drawMotion();
 }
 function begin(){state=fresh();state.screen='play';setBranch(0)}
-function setBranch(i){state.step=i;state.attempts=2;state.wrong=[];state.reply=null;state.feedback='';state.phase=STORY[i].clue===undefined?'intro':'search';state.motion='idle';state.screen='play';render()}
+function setBranch(i){state.yarnMode=null;state.yarnStart=null;state.step=i;state.attempts=2;state.wrong=[];state.reply=null;state.feedback='';state.phase=STORY[i].clue===undefined?'intro':'search';state.motion='idle';state.screen='play';render()}
 function pickClue(i){
- const b=STORY[state.step]; if(state.phase!=='search'||state.wrong.includes(i))return;
+ const b=STORY[state.step]; if(state.phase!=='search'||state.wrong.includes(i))return;state.yarnMode=null;
  state.motionYarn=b.yarn;
  if(i===b.clue){state.found[b.yarn]=true;state.motion='extract';state.phase='answer';state.feedback='';beep('thread');render();return}
  state.wrong.push(i);state.attempts--;state.motion='retract';state.feedback='실 끝이 잠깐 나타났다가 말속으로 다시 들어갔어요.';beep('fail');
@@ -285,13 +302,14 @@ function end(kind){
  beep('finish');render()
 }
 function renderEnding(){
+ window.scrollTo?.(0,0);
  const ok=state.ending==='connected',broken=state.ending==='broken',p=ok?PATTERNS[state.pattern]:null;
  const title=ok?'이어진 실':broken?'끊어진 실':'놓쳐 버린 실마리';
  const story=ok?'<p class="spoken">“저기, 다음에 올 때 뜨다 만 모자 좀 가져와도 돼요? 두 줄 뜬 거요.”</p><p class="spoken">“그리고 내일은 병원에 한번 가 보려고요. 잠이 이렇게 늘었다고, 아까 여기서 얘기한 것부터 말씀드려 보죠, 뭐.”</p><p>으뜸 씨는 내가 떠 준 '+p.name+' 사진을 찍어 딸에게 보냈다. 사진 밑에 한 줄이 더 붙었다.</p><p class="spoken">“이건 엄마 거야.”</p>':broken?'<p class="spoken">“제가 너무 오래 붙잡고 있었죠? 이만 가 볼게요.”</p><p>으뜸 씨가 장바구니를 챙겨 일어났다. 문이 닫히고 나서야 차가 반이나 남은 게 보였다.</p>':'<p class="spoken">“어머, 저 버스 타야 돼요. 차 잘 마셨어요!”</p><p>정류장으로 뛰어가는 으뜸 씨가 유리창 너머로 손을 흔들었다. 의자를 밀어 넣다가 바닥에 떨어진 실 한 가닥을 주웠다.</p>';
  let reveal='';
  if(state.reveal){const list=YARNS.map((y,i)=>'<div class="memory" style="--thread:'+y.color+'"><strong>'+y.name+' · '+y.science+'</strong><br>'+esc(y.memory)+(state.found[i]?'':' (이번 플레이에서 미발견)')+'</div>').join('');
  reveal='<section class="reveal"><h2>마음은 언제나 같은 모습으로 아프지 않습니다.</h2><p>으뜸 씨의 이야기는 <strong>비전형적 양상을 동반한 우울증</strong>의 특징을 바탕으로 만들어졌습니다. 긍정적인 사건에 실제로 기분이 좋아져도, 다른 어려움이 사라졌다는 뜻은 아닙니다.</p><div class="memory-list">'+list+'</div><p><strong>5월 4일 → 5월 20일</strong><br>으뜸 씨의 여러 변화는 같은 시기에 시작되어 2주 이상 이어졌고 일상에도 영향을 주었습니다. 주요우울삽화의 평가에는 동일한 2주 동안의 증상, 그 수와 정도, 기능 저하 등 여러 조건이 필요합니다.</p><details><summary>비전형적 양상에 관하여</summary><p>DSM-IV-TR에서는 기분 반응성과 함께 과다수면, 식욕·체중 증가, 연마비, 오랜 거절 민감성 중 적어도 두 가지가 나타나는 것을 주요 특징으로 설명합니다. 다른 조건과 배제 기준도 있습니다. 이 게임은 진단 도구가 아닙니다. 비슷한 어려움이 지속되면 전문적인 평가가 도움이 될 수 있습니다.</p><a href="https://www.baltimorepsychologists.com/wp-content/uploads/2023/10/DSM-IV-TR.pdf#page=458" target="_blank" rel="noopener">참고: DSM-IV-TR, Atypical Features Specifier</a></details></section>'}
- app.innerHTML='<main class="game final">'+head()+'<article class="ending">'+endingPortrait()+'<div class="overline">CHAPTER 01 · 노란 목도리</div><h1>'+title+'</h1>'+(ok?canvas(160,120,'','id="final-work"'):canvas(64,58,'','data-yarn="'+(broken?3:0)+'"'))+story+'<p><strong>자투리 실 바구니</strong> · '+(ok?rem():total()+0)+ ' + 잘라낸 실 '+state.scraps.reduce((a,b)=>a+b,0)+' 단위가 남았습니다.</p>'+reveal+'<div class="end-actions">'+(!state.reveal?'<button class="action" data-action="reveal">오늘의 이야기 다시 보기</button>':'')+'<button class="subaction" data-action="start">처음부터 다시 하기</button><button class="subaction" data-action="home">가게 닫기</button></div></article>'+foot()+'</main>';drawSmall();if(ok)drawPattern($('#final-work'),p.type,state.stitches,false)
+ app.innerHTML='<main class="game final">'+head()+'<article class="ending">'+endingPortrait()+'<div class="overline">CHAPTER 01 · 노란 목도리</div><h1>'+title+'</h1>'+(ok?canvas(160,120,'','id="final-work"'):canvas(64,58,'','data-yarn="'+(broken?3:0)+'"'))+story+'<p><strong>자투리 실 바구니</strong> · '+(ok?rem():total()+0)+ ' + 잘라낸 실 '+state.scraps.reduce((a,b)=>a+b,0)+' 단위가 남았습니다.</p>'+reveal+'<div class="end-actions">'+(ok?'<button class="action" data-action="blanket">오늘의 실로 담요 잇기</button>':'')+(!state.reveal?'<button class="action" data-action="reveal">오늘의 이야기 다시 보기</button>':'')+'<button class="subaction" data-action="start">처음부터 다시 하기</button><button class="subaction" data-action="home">가게 닫기</button></div></article>'+foot()+'</main>';drawSmall();if(ok)drawPattern($('#final-work'),p.type,state.stitches,false)
 }
 function dialog(type){
  let content='';
@@ -304,13 +322,27 @@ app.addEventListener('click',e=>{
  const b=e.target.closest('[data-action]');if(!b||b.disabled)return;
  const a=b.dataset.action,i=Number(b.dataset.i);
  switch(a){
- case 'journal':dialog('journal');cancelAnimationFrame(raf);drawMotion();break;case 'settings':dialog('settings');break;case 'start':state=fresh();state.screen='arrival';render();break;
+ case 'journal':dialog('journal');cancelAnimationFrame(raf);drawMotion();break;case 'settings':dialog('settings');break;case 'start':window.Sayeon?.soundEnabled(sound,true);state=fresh();state.screen='arrival';render();break;
  
- case 'openShop':customerArrival();break;case 'welcome':begin();break;case 'sound':sound=!sound;render();break;
+ case 'openShop':window.Sayeon?.cue('bell');customerArrival();break;
+ case 'welcome':state.screen='tea';render();break;
+ case 'serve':begin();break;
+ case 'snip':state.sampleCut=true;window.Sayeon?.cue('snip');render();break;
+ case 'pin':state.sampled=true;state.screen='play';next();break;
+ case 'blanket':state.screen='blanket';state.quiltPhase='joining';state.joined=[];render();break;
+ case 'join':if(!state.joined.includes(i))state.joined.push(i);window.Sayeon?.cue('stitch');render();break;
+ case 'wrap':{
+  const session=state;
+  state.quiltPhase='wrapping';render();
+  setTimeout(()=>{if(state===session&&state.screen==='blanket'){state.screen='reflection';render()}},700);break
+ }
+ case 'record':state.screen='ending';state.reveal=true;render();document.querySelector('.reveal')?.scrollIntoView();break;
+ case 'backTitle':state=fresh();render();break;
+ case 'sound':sound=!sound;window.Sayeon?.soundEnabled(sound,true);render();break;
  case 'home':document.querySelector('.modal')?.remove();if(state.screen==='title')break;if(state.screen==='ending'){state=fresh();render()}else dialog('home');break;
  case 'confirmhome':state=fresh();render();break;case 'close':$('.modal')?.remove();break;
  case 'help':document.querySelector('.modal')?.remove();dialog('help');break;case 'gallery':document.querySelector('.modal')?.remove();dialog('gallery');break;
- case 'clue':pickClue(i);break;case 'skip':skipClue();break;case 'answer':choose(i);break;case 'next':next();break;case 'cut':cut();break;
+ case 'clue':pickClue(i);break;case 'skip':skipClue();break;case 'answer':choose(i);break;case 'next':if(state.step===8&&state.phase==='response'&&total()>=80&&state.harsh<3&&!state.sampled){state.screen='sample';render()}else next();break;case 'cut':cut();break;
  case 'pattern':pattern(i);break;case 'patterns':state.pattern=null;state.stitches=[];state.remaining=[...state.lengths];render();break;
  case 'color':state.active=i;render();break;case 'stitch':stitch();break;case 'undo':undo();break;case 'auto':stitch(true);break;case 'gift':gift();break;
  case 'reveal':state.reveal=true;render();setTimeout(()=>$('.reveal')?.scrollIntoView({behavior:'smooth',block:'start'}),10);break;
@@ -326,31 +358,135 @@ function pixelEllipse(ctx,x,y,rx,ry,color){ctx.fillStyle=color;for(let dy=-ry;dy
 function line(ctx,x1,y1,x2,y2,color,w=1){const dx=Math.abs(x2-x1),dy=Math.abs(y2-y1),sx=x1<x2?1:-1,sy=y1<y2?1:-1;let er=dx-dy,x=x1,y=y1;ctx.fillStyle=color;while(true){ctx.fillRect(Math.round(x),Math.round(y),w,w);if(Math.abs(x-x2)<1&&Math.abs(y-y2)<1)break;let e=2*er;if(e>-dy){er-=dy;x+=sx}if(e<dx){er+=dx;y+=sy}if(Math.abs(x-x1)>1000||Math.abs(y-y1)>1000)break}}
 function spool(c,i){if(!c)return;const ctx=c.getContext('2d'),w=c.width,h=c.height,y=YARNS[i]||YARNS[0],r=Math.floor(Math.min(w,h)*.34),cx=Math.round(w*.48),cy=Math.round(h*.46);ctx.clearRect(0,0,w,h);pixelEllipse(ctx,cx+2,cy+r,Math.floor(r*1.3),3,'#785a4440');pixelCircle(ctx,cx,cy,r+1,y.dark);pixelCircle(ctx,cx,cy,r,y.color);for(let j=-r+2;j<=r-2;j+=3){const a=Math.floor(Math.sqrt(r*r-j*j));line(ctx,cx-a+1,cy+j,cx+Math.floor(a/2),cy+j-4,y.dark,1);line(ctx,cx-a+2,cy+j+1,cx+Math.floor(a/2),cy+j-3,'#ffd9ad65',1)}line(ctx,cx-3,cy-r,cx+r-1,cy+3,y.dark,1);line(ctx,cx+r-1,cy+3,cx-2,cy+r,y.dark,1);line(ctx,cx+4,cy+r-2,cx+r+8,cy+r+3,y.dark,2);line(ctx,cx+r+8,cy+r+3,cx+r+10,cy+r-3,y.color,2)}
 function drawSmall(){document.querySelectorAll('canvas[data-yarn]').forEach(c=>spool(c,+c.dataset.yarn));document.querySelectorAll('canvas[data-preview]').forEach(c=>{const p=PATTERNS[+c.dataset.preview];drawPattern(c,p.type,Array.from({length:p.slots},(_,i)=>i%6),true)});document.querySelectorAll('canvas[data-history]').forEach(c=>{const h=history[+c.dataset.history];if(h&&PATTERNS[h.pattern])drawPattern(c,PATTERNS[h.pattern].type,h.colors,true)})}
-function drawMotion(){
- const cs=[...document.querySelectorAll('canvas[data-motion]')];if(!cs.length)return;const c=cs[0],ctx=c.getContext('2d'),w=c.width,h=c.height,start=performance.now(),mode=state.motion,y=YARNS[state.motionYarn]||YARNS[0];
- const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
- function frame(now){
- const ms=reduced?1200:now-start,p=Math.min(1,ms/780);ctx.clearRect(0,0,w,h);if(c.dataset.motion==='side'){ctx.fillStyle='#d3b38f';ctx.fillRect(0,0,w,h);
- for(let j=9;j<h;j+=16){ctx.fillStyle='#bb987b66';ctx.fillRect(0,j,w,1);ctx.fillStyle='#e0c2a1';ctx.fillRect(0,j+1,w,1)}
- }
- if(mode==='idle'){pixelEllipse(ctx,86,39,26,17,'#bea183');pixelEllipse(ctx,86,38,23,14,'#d8b999');for(let j=0;j<4;j++)line(ctx,70,31+j*4,101,36+j*3,'#ac8b71',1)}
- else if(mode==='retract'||mode==='missed'){let q=mode==='missed'?Math.max(0,1-p):Math.sin(p*Math.PI);let len=60*q;ctx.fillStyle='#fff5db';ctx.fillRect(68,8,36,14);line(ctx,74,14,97,14,'#b7a18a',1);let last=[86,22];for(let i=0;i<=len;i++){const a=[Math.round(86+Math.sin(i*.12)*12),22+i];line(ctx,...last,...a,y.dark,2);last=a}}
- else{
-  let pts=[],tangle=mode==='tangled'||mode==='cut';let stop=mode==='extract'?p:1;
-  for(let j=0;j<=Math.round(110*stop);j++){
-   const t=j/110;let x=12+t*148,yy=39+10*Math.sin(t*Math.PI*4);
-   if(tangle){let f=Math.exp(-Math.pow((t-.57)/.21,2));let s=mode==='tangled'?p:1;x+=f*28*Math.sin(t*46)*s;yy+=f*23*Math.cos(t*46)*s}
-   if(mode==='cut'&&t>.38&&t<.45){pts.push(null);continue}
-   pts.push([Math.round(x),Math.round(yy)]);
-  }
-  pts.forEach((pt,j)=>{if(!pt||!pts[j-1])return;let faded=mode==='cut'&&j>49;line(ctx,...pts[j-1],...pt,faded?'#a4948d':y.dark,3);line(ctx,pts[j-1][0],pts[j-1][1]-1,pt[0],pt[1]-1,faded?'#c5b6a5':y.color,2)});
-  if(mode==='cut'){pixelCircle(ctx,68,53,5,'#76584b');pixelCircle(ctx,68,53,3,'#d3b38f');pixelCircle(ctx,79,53,5,'#76584b');pixelCircle(ctx,79,53,3,'#d3b38f');line(ctx,69,49,83,28,'#e7e0c8',2);line(ctx,79,49,64,28,'#e7e0c8',2)}
-  if(mode==='smooth'&&p===1){pixelCircle(ctx,146,30,2,'#f9e2a0');line(ctx,146,24,146,36,'#e8ca83');line(ctx,140,30,152,30,'#e8ca83')}
- }
- for(const other of cs.slice(1)){const oc=other.getContext('2d');oc.clearRect(0,0,other.width,other.height);oc.drawImage(c,0,0,other.width,other.height)}
- if(p<1)raf=requestAnimationFrame(frame)
- }raf=requestAnimationFrame(frame)
+function yarnLayout(canvas,small){
+ if(small)return {w:172,h:84,sx:9,sy:16,x:132,y:45,r:26,phone:false,mini:true};
+ const w=canvas.clientWidth,h=canvas.clientHeight;
+ const bubble=$('.dialogue .answertext, .dialogue .lines').getBoundingClientRect();
+ const art=$('#art').getBoundingClientRect(),phone=w<=h;
+ const x=art.left+art.width*308/836,y=art.top+art.height*353/470;
+ return {w,h,sx:phone?bubble.left+35:bubble.right+4,sy:phone?bubble.top:bubble.top+32,
+ x,y,r:art.width*31/836,phone,mini:false}
 }
+const clamp01=n=>Math.max(0,Math.min(n,1));
+function ease(n){n=clamp01(n);return n*n*(3-2*n)}
+function yarnStroke(ctx,points,yarn,width,offset=0){
+ if(points.length<2)return;
+ ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+ ctx.beginPath();for(const [x,y] of points)ctx.lineTo(x,y);
+ for(const [size,color] of [[1.32,'#280f21ac'],[1.05,yarn.dark],[.70,yarn.color]]){
+  ctx.strokeStyle=color;ctx.lineWidth=width*size;ctx.stroke()
+ }
+ ctx.translate(0,-width*.16);ctx.strokeStyle='#fff2c477';ctx.lineWidth=width*.24;
+ ctx.setLineDash([width*.82,width*.57]);ctx.lineDashOffset=-offset;ctx.stroke();ctx.restore()
+}
+function paintWinding(ctx,layout,mode,yarn,age,phase){
+ const {w,h,x,y,sx,sy,phone,mini}=layout;
+ const wrong=mode==='retract'||mode==='missed',cut=mode==='cut',snag=mode==='tangled';
+ const feed=wrong ? .29*Math.sin(Math.PI*ease(phase/970)):ease(age/830);
+ const base=3*ease((age-830)/1420);
+ const finish=mode==='smooth'?ease(phase/1670):cut?ease(phase/1150):0;
+ const turns=base+finish*(cut?2:5),r=layout.r*(1+turns*.009);
+ const width=Math.max(2.4,Math.min(5,r*.094));
+ const tau=Math.PI*2,spin=turns*tau;
+ const slack=Math.sin(Math.PI*feed)*.6+Math.exp(-Math.min(age,4000)/900)*Math.sin(age/136);
+ const knot=snag?ease(phase/720):cut?1-ease(phase/510):0;
+ ctx.clearRect(0,0,w,h);
+ if(mini&&!wrong){
+  ctx.save();ctx.globalAlpha=ease(age/430);
+  const light=ctx.createRadialGradient(x-r*.4,y-r*.55,r*.05,x,y,r);
+  light.addColorStop(0,'#d46a56');light.addColorStop(.7,'#892844');light.addColorStop(1,'#451427');
+  ctx.fillStyle=light;ctx.beginPath();ctx.arc(x,y,r,0,tau);ctx.fill();
+  ctx.clip();ctx.translate(x,y);
+  for(let group=0;group<3;group++){
+   ctx.rotate(1.9);ctx.lineWidth=r*.071;
+   for(let j=0;j<9;j++){
+    const z=r*(j*.13-.95);ctx.beginPath();ctx.moveTo(-r,z);ctx.quadraticCurveTo(0,z+r*.6,r,z);
+    ctx.strokeStyle=j%2?'#ec89646b':'#48132b98';ctx.stroke()
+   }
+  }
+  ctx.restore()
+ }
+ // A loose length falls under gravity, then tightens against the guide.
+ const ax=x+.94*r,ay=y+.10*r;
+ const bend=phone?ax-15:Math.max(sx,ax)+w*.04;
+ const bow=slack*18+Math.sin(spin)*2;
+ const controls=phone?[[sx,sy],[sx+10,sy-46],[bend+bow,ay+26],[ax,ay]]:
+  [[sx,sy],[bend+bow,sy+22],[bend,ay+r*.45+bow],[ax,ay]];
+ const path=[];
+ for(let i=0;i<=120;i++){
+  const t=i/120,u=1-t;
+  const a=controls;
+  const p=[0,1].map(k=>a[0][k]*u*u*u+3*a[1][k]*u*u*t+3*a[2][k]*u*t*t+a[3][k]*t*t*t);
+  const loop=knot*Math.exp(-(((t-.57)/.17)**2))*Math.min(24,r*.65);
+  path.push([p[0]+loop*Math.sin(t*44),p[1]+loop*Math.cos(t*44)])
+ }
+ const end=Math.round(feed*120);
+ const tail=Math.round(120*ease((finish-.30)/.70));
+ if(cut){
+  ctx.save();ctx.globalAlpha=1-ease(phase/530);ctx.translate(0,30*ease(phase/530));
+  yarnStroke(ctx,path.slice(0,65),yarn,width);ctx.restore()
+ }
+ yarnStroke(ctx,path.slice(cut?66+Math.round(tail*.45):tail,end+1),yarn,width,turns*r*2);
+ if(wrong||mode==='idle')return;
+ // Each turn passes behind the ball, then lays one visible curved strand.
+ // Earlier coils roll away from the point where the loose thread meets the ball.
+ for(let i=0;i<Math.ceil(turns);i++){
+  const progress=turns-i,arc=clamp01(progress/.78);
+  const angle=.10+ease(progress/2.4)*(i<4 ? .50+i*.10 : -.92+i*.05);
+  const curve=[];
+  for(let j=0;j<=Math.ceil(arc*48);j++){
+   const f=Math.min(j/48,arc),z=Math.PI*f;
+   const a=Math.cos(z)*r*.94,b=Math.sin(z)*r*(.58-(i%4)*.29);
+   curve.push([x+a*Math.cos(angle)-b*Math.sin(angle),y+a*Math.sin(angle)+b*Math.cos(angle)])
+  }
+  yarnStroke(ctx,curve,yarn,width*1.12,Math.min(progress,1)*r)
+ }
+}
+function drawMotion(){
+ const main=$('canvas[data-motion="mobile"]'),side=$('canvas[data-motion="side"]');
+ if(!main&&!side)return;
+ const mode=state.motion,now=performance.now(),yarn=YARNS[state.motionYarn]||YARNS[0];
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ if(state.yarnMode!==mode){
+  state.yarnMode=mode;state.yarnPhaseStart=now;
+  if(mode==='extract')state.yarnStart=now
+ }
+ if(side&&mode==='idle'){spool(side,0);return}
+ const winding=['smooth','cut','tangled'].includes(mode);
+ const release=winding?Math.max(state.yarnPhaseStart,(state.yarnStart??now)+2250):state.yarnPhaseStart;
+ const duration={extract:2250,smooth:1670,tangled:720,cut:1150,retract:970,missed:970}[mode]||0;
+ // Leave room for the thread below the answers on shorter screens.
+ if(main){
+  const dialog=$('.visit .dialogue'),choices=$('.visit .choices');
+  if(dialog&&choices){
+   dialog.style.top='0px';
+   const layout=yarnLayout(main,false);
+   if(!layout.phone){
+    const space=Math.max(0,dialog.getBoundingClientRect().top-60);
+    const overlap=choices.getBoundingClientRect().bottom-(layout.y-layout.r-10);
+    dialog.style.top=-Math.min(space,Math.max(0,overlap))+'px'
+   }
+  }
+ }
+ const layers=[main,side].filter(Boolean).map(c=>{
+  const layout=yarnLayout(c,c===side),ratio=Math.min(2,window.devicePixelRatio||1);
+  c.width=Math.round(layout.w*ratio);c.height=Math.round(layout.h*ratio);
+  const ctx=c.getContext('2d');ctx.setTransform(ratio,0,0,ratio,0,0);
+  return {ctx,layout}
+ });
+ function frame(time){
+  const phase=Math.max(0,time-release);
+  for(const {ctx,layout} of layers)paintWinding(ctx,layout,mode,yarn,Math.max(0,time-(state.yarnStart??state.yarnPhaseStart)),phase);
+  if(time<release+duration)raf=requestAnimationFrame(frame)
+ }
+ frame(reduced?release+duration:now)
+}
+function refreshYarn(){
+ if(state.screen!=='play'||state.motion==='idle')return;
+ cancelAnimationFrame(raf);drawMotion()
+}
+window.addEventListener?.('resize',refreshYarn);
+window.addEventListener?.('scroll',refreshYarn);
 function drawPattern(c,type,colors,small){
  if(!c)return;const x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);x.save();x.scale(c.width/160,c.height/120);
  const slot=(i,px,py,w,h,kind='rect')=>{

@@ -1,0 +1,101 @@
+#game{position:fixed;inset:0;pointer-events:none;overflow:hidden;background:#211528;container-type:inline-size}
+#stage{position:absolute;inset:0}
+#art{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto}
+#app{position:relative}
+#game[data-screen="arrival"]{display:none}
+#game .seated-guest{animation:enter-studio 1s ease-out}
+@keyframes enter-studio{from{translate:14% 0;opacity:0}to{translate:0 0;opacity:1}}
+#game[data-scene=listen] .seated-guest{animation:none}
+#game .gift-object{filter:drop-shadow(3px 4px 4px #381926)}
+#game[data-screen=ending] .gift-props{display:none}
+.studio-title,.moment,.ready{min-height:100dvh;display:flex;flex-direction:column;align-items:flex-start;color:#ffebc9;text-shadow:0 2px 5px #160c15}
+.studio-title{padding:10vh 5vw;background:linear-gradient(100deg,#210e25aa,transparent 45%)}
+.studio-title h1{font:500 clamp(32px,3.7vw,70px) 'Story Serif',serif;margin:0 0 22px;padding-bottom:.55em;border-bottom:2px dashed #ce5948}
+.studio-title button,.moment button{color:inherit;text-shadow:inherit;border:none;background:none;padding:10px 0;font:500 clamp(18px,1.65vw,28px) Pretendard,sans-serif}
+.studio-title button:before,.moment button:before{content:'›　';color:#ffb36f}
+.studio-title button:hover,.moment button:hover{color:#ffc57b}
+.ready,.moment{justify-content:center;padding:6vw;background:linear-gradient(90deg,#180f22e6,transparent 60%)}
+.ready .title-inner{padding:0}
+.moment p{font-size:clamp(16px,1.5vw,24px);max-width:40vw;word-break:keep-all}
+.visit .scene{padding:12vh 51% 7vh 5%;background:none}
+.visit .scene:before{background:linear-gradient(90deg,#190e24af,transparent 65%),linear-gradient(transparent 65%,#190e2480)}
+.visit .scene :is(.lines,.answertext):before{left:auto;right:-8px;top:22px;transform:rotate(225deg)}
+.visit .scene .cue{bottom:3%;left:4vw;max-width:48vw}
+.visit .dialogue{width:100%}
+.visit .scene .choice,.visit .scene .choice:is(:hover,:focus-visible){text-shadow:0 2px 3px #180c18,0 0 6px #180c18}
+.visit .scene .choices{background:linear-gradient(90deg,#190f21b0,transparent)}
+.making{background:none}
+.making .craft{background:linear-gradient(90deg,#180c1cce,transparent 29% 66%,#180c1ce6 80%)}
+.making .loom #work-canvas{width:min(65%,52dvh)}
+.making .stitches{color:#432225}
+.final,.final .ending{background:none}
+.final .ending{padding:0 7vw 50px;background:linear-gradient(transparent 45dvh,#211322ee 78dvh,#211322 96dvh)}
+.final .ending .farewell{margin:0;height:65dvh;aspect-ratio:auto}
+.final .ending canvas{background:transparent}
+.moment.sample{background:none;display:grid;grid-template-columns:40% 40%;gap:14%;align-items:center;justify-items:center}
+.memory-page{color:#4a2933;text-shadow:none;max-width:260px;text-align:center}
+.memory-page img{width:min(13vw,120px)}
+.memory-page p{font-size:16px}
+.moment.sample button,.moment.blanket button{background:#271525e6;border-radius:10px;padding:12px 18px;font-size:17px}
+.moment.blanket{background:linear-gradient(#211222b8,transparent);justify-content:flex-start;align-items:center;text-align:center}
+.patches{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-bottom:1em}
+.patches .memory-card{position:static;min-width:0;width:auto;height:auto;color:var(--shade);font-size:15px;border-bottom:3px solid currentColor}
+.patches button:disabled{opacity:.6}
+.moment.reflection{justify-content:flex-end;background:linear-gradient(transparent 60%,#211222dc)}
+@media(max-aspect-ratio:1/1){
+ #art{width:100%;height:auto;aspect-ratio:16/9}
+ #game[data-screen=title] #art,#game[data-screen=inside] #art,#game[data-screen=entry] #art{height:100%;width:auto;left:0}
+ #game[data-screen=title] #art{left:-15%}
+ .visit .scene{padding:57vw 5vw 2rem;justify-content:flex-start}
+ .visit .scene:before{background:none}
+ .visit .scene .cue{position:static;max-width:100%;margin:10px 0}
+ .visit .scene :is(.lines,.answertext):before{left:24px;right:auto;top:-6px;transform:rotate(135deg)}
+ .moment,.ready{justify-content:flex-start;padding-top:60vw}
+ .moment p{max-width:100%}
+ .moment.sample{display:flex;gap:6px}
+ .memory-page{color:#ffe8c8}
+ .making .craft{background:linear-gradient(transparent 32vw,#211425 56vw)}
+ .making .loom{height:42vw}.making .loom #work-canvas{width:36vw}
+ .making .workmat{min-height:0}.making .craft-header{top:52vw}
+ .making .stitches{color:#fff2ca}
+ .final .ending .farewell{height:58vw}
+ .moment.blanket{padding-top:58vw}
+ .moment.reflection{justify-content:flex-start}
+}
+
+body{overflow-x:clip}
+.final .ending .farewell{width:100%;margin:0}
+.making .stitches{color:#fff0d5;text-shadow:var(--shade)}
+.moment.sample{grid-template-columns:36% 38%;gap:9%;padding:3vw 8vw 3vw 14%}
+.memory-page{transform:rotate(-7deg);max-width:23vw}
+.memory-page img{width:min(9vw,14vh)}
+.memory-page h2,.memory-page p{margin:6px auto}
+.memory-page p{font-size:clamp(12px,1.15vw,18px)}
+.sample-actions{display:flex;flex-direction:column;align-items:center;gap:1em;max-width:100%}
+.sample-actions p{color:#482336;text-shadow:none;width:23vw;max-height:33vh;overflow:auto;font-size:clamp(13px,1.1vw,18px);transform:rotate(-9deg);margin:0;background:#ffe3ace6;padding:8px;scrollbar-width:thin}
+.sample-actions span{display:block;padding:2px 7px;border-left:4px solid var(--thread);margin-bottom:7px}
+@media(max-height:600px) and (orientation:landscape){
+ .making .craft{padding-block:48px 10px}
+ .making .panel h2{margin:0}
+ .making .swatch{min-height:48px}
+ .making .swatch canvas{height:28px;width:32px}
+ .making .panel .actions{gap:0;margin:0}
+ .making .panel .actions button{padding:3px;font-size:14px}
+ .visit .scene{padding-top:47px}
+ .visit .scene .cue{font-size:12px}
+}
+@media(max-aspect-ratio:1/1){
+ .moment.sample{padding:58vw 20px 24px;gap:10px}
+ .memory-page,.sample-actions p{max-width:100%;transform:none;width:100%}
+ .sample-actions p{color:#ffe2b8;background:none;max-height:none}
+ .memory-page img{display:none}
+ .memory-page p{font-size:15px}
+ .moment.blanket p,.moment.blanket h2{margin:8px}
+}
+
+#game[data-scene="gift"] + #app .choices{background:linear-gradient(90deg,#1b1023bf,#21182b9c 75%,transparent)}
+@media(max-aspect-ratio:1/1){
+ #game[data-screen="title"] #art{width:178dvh;left:-44dvh}
+ #game[data-screen="inside"] #art,#game[data-screen="entry"] #art{width:178dvh;left:-71dvh}
+ .ready .title-inner{background:none}
+}
