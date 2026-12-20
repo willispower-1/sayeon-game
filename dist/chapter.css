@@ -1,0 +1,143 @@
+
+#app.chapter{position:fixed;inset:0;overflow:hidden;color:#ffeccc;font:500 clamp(15px,1.52vw,28px)/1.5 Pretendard,sans-serif;word-break:keep-all;text-shadow:var(--shade)}
+.chapter button{font:inherit;background:none;border:none;box-shadow:none;text-shadow:inherit;color:inherit;padding:.23em .55em;transition:color .2s,translate .2s;cursor:pointer}
+.chapter button:is(:hover,:focus-visible),.chapter button.chosen{color:#ffc275;translate:0 -2px;text-decoration:underline;text-underline-offset:.27em}
+.chapter button:disabled{opacity:.5;cursor:default}
+.chapter p{margin:.32em 0}
+.chapter nav,.chapter .start{display:flex;flex-direction:column;align-items:flex-start}
+.chapter .start{position:absolute;top:12%;left:5%;font-size:1.25em}
+.start h1{font-size:1.72em;border-bottom:3px dashed #b34a3f;padding-bottom:.35em;margin:0 0 .55em}.start h1 span{font-size:.72em}
+.hud,.chapter .skip,.page-actions,.finish,.box-copy,.readout,.listen-counter{position:absolute;z-index:8}
+.hud{top:0;width:100%;display:flex;align-items:center;justify-content:space-between;padding:1.2vh 3vw 4vh;background:linear-gradient(#160f21df,transparent);font-size:.91em;pointer-events:none}
+.hud button{pointer-events:auto}.skip{right:3%;top:11%}.part-arrival .skip,.part-return .skip{top:3%}
+.chapter #speech{top:58%;bottom:auto;transform:translate(-50%,-100%);color:#392537;text-shadow:none;background:#fff2da}
+.chapter #speech:after{left:var(--tip)}
+.part-return .road{filter:brightness(.8)}
+.soliloquy,.saying,.chapter dialog{background:#fff0d8fa;color:#432739;text-shadow:none;border-radius:1em;padding:1em 1.4em;box-shadow:0 5px 14px #26122566}
+.soliloquy{position:absolute;left:7%;bottom:18%}
+.soliloquy:after,.saying:after{content:'';position:absolute;bottom:-.86em;left:22%;border:1em solid transparent;border-top-color:#fff0d8;border-bottom:0}
+.chapter .wood{position:absolute;left:65%;top:42%;transform:rotate(-3deg);width:21%;font-size:1.35em}
+.wood span{display:block;background:repeating-linear-gradient(#693d33,#774132 6px,#653427 8px);border:4px ridge #b97648;box-shadow:0 6px 6px #210e21aa;padding:.72em}
+.wood small{font-size:.63em}.wood.turn span{animation:turn .85s both}
+@keyframes turn{50%{transform:perspective(500px) rotateX(90deg)}}
+.chapter .guest,.hesitate,.depart,.prop,.palms{display:block;background:url(assets/characters/eutteum.png) 0 0/300% 200% no-repeat;aspect-ratio:1;pointer-events:none}
+.chapter .guest,.hesitate,.depart{position:absolute;width:min(61vw,90vh);bottom:6%;left:32%}
+.chapter .pose1{background-position:50% 0}.chapter .pose2{background-position:100% 0}.chapter .pose3{background-position:0 100%}.chapter .pose4{background-position:50% 100%}.chapter .pose5{background-position:100% 100%}
+.sipping{animation:sip 9s infinite}.listening{animation:sip 9s infinite reverse;animation-direction:normal;animation-name:rest}
+@keyframes sip{0%,37%,68%,100%{opacity:0}43%,61%{opacity:1}}
+@keyframes rest{0%,37%,68%,100%{opacity:1}43%,61%{opacity:0}}
+.hesitate,.depart{background-image:url(assets/characters/walk.png);background-size:300% 100%;width:min(40vw,73vh);bottom:8%;left:53%;animation:pauseDoor 1.4s ease-in-out}
+@keyframes pauseDoor{0%{opacity:0;translate:10% 0}50%{translate:-4% 0}100%{translate:0 0}}
+.crossing .hesitate{animation:arrive 2s both}
+@keyframes arrive{0%{left:70%;background-position:50% 0}24%{translate:0 -2%}45%{translate:0 0}62%{left:40%;background-position:50% 0}62.1%,100%{background-position:100% 0}100%{left:34%;width:min(53vw,85vh);translate:0 6%}}
+.depart{animation:exitRoom 2.2s both;transform:scaleX(-1)}
+@keyframes exitRoom{0%{left:35%;background-position:100% 0}25%{background-position:100% 0}25.1%,100%{background-position:50% 0}70%{opacity:1}100%{left:75%;opacity:0}}
+.rpg,.floor{position:absolute;left:4%;bottom:3%;width:92%;padding:1.2em 2em;background:#2b1829f7;border:2px solid #ba6e43;outline:1px dashed #ebad70;outline-offset:-7px;display:flex;align-items:center;gap:3%;max-height:51%;overflow:auto}
+.rpg>div{flex:1}.rpg nav{width:47%;font-size:.91em}.rpg nav button{text-align:left}.rpg em{color:#ffb878;font-style:normal}
+.rpg .drinks{display:grid;grid-template-columns:1fr 1fr}
+.chapter .book{position:absolute;inset:12% 14% 16%;display:grid;grid-template-columns:1fr 1fr;color:#502d31;text-shadow:none;background:#efd5ac;box-shadow:0 0 0 6px #673737,0 5px 13px #1e0e20;border-radius:2%;font-size:.92em}
+.chapter article{padding:4% 9%;overflow:auto;background:linear-gradient(90deg,#f6dfb8,#f1d6a9 90%,#c19870)}
+.chapter article+article{background:linear-gradient(90deg,#bd976f,#f3dcb6 10%,#efd3a7);font-size:.9em}
+.chapter article p{margin:.55em 0}.chapter article h2{margin:.2em 0;font-size:1.32em}
+.chapter article .guest{position:static;width:54%;margin:auto}
+.chapter dl{display:grid;grid-template-columns:auto 1fr;margin:.6em 0}.chapter dd{margin-left:1em}
+.chapter .page-actions,.finish{bottom:3%;left:50%;transform:translateX(-50%);flex-direction:row;white-space:nowrap;background:#291829ef;border-radius:1.8em;padding:.25em .9em}
+.chapter dialog{min-width:30%;max-width:80%}.chapter dialog::backdrop{background:#1b1027ac}
+.chapter dialog button:hover,.chapter .saying button:hover,.chapter .saying button:focus-visible{color:#a33225}
+.part-box{background:repeating-linear-gradient(2deg,#53302b,#794031 5px,#693726 7px,#683927 45px,#381b23 47px)}
+.onlyBox{width:min(58vw,75vh);margin:4vh auto}.box-copy{bottom:8%;width:100%;text-align:center}.box-copy button{display:block;margin:1em auto;color:#ffd28a}
+.prop,.palms{background-image:url(assets/characters/tools.png);background-size:300% 100%}
+.item1{background-position:50% 0}.item2,.palms{background-position:100% 0}
+.bench{position:absolute;inset:0}.woolbox,.spare{position:absolute;width:18%;left:3%;top:24%;transform:translateY(-50%)}.spare{top:70%;left:83%;text-align:center;font-size:.82em}
+.plans,.palette2{position:absolute;z-index:3;top:40%;left:1%;width:20%;background:#211428dc;padding:.6em;border-radius:.6em;font-size:.83em;max-height:59%;overflow:auto}
+.chapter .plan{display:flex;align-items:center;text-align:left;padding:.16em;width:100%}.plan canvas{width:36%;height:auto}.plan small{display:block;color:#ffdb9c}
+.palette2{top:14%;left:auto;right:1%;width:17%}.palette2 button{display:block;width:100%;text-align:left}.palette2 i{display:inline-block;width:1em;height:1em;border-radius:50%;margin-right:.45em}
+.readout{top:10%;display:flex;left:24%;width:52%;justify-content:space-between;padding:.36em 1em;background:#341a29e8;border-radius:1em;font-size:.8em}
+.saying{position:absolute;left:25%;width:50%;top:19%;max-height:43%;font-size:.94em;overflow:auto;transition:opacity .6s;z-index:2}
+.chapter .saying button{text-align:left;padding:.18em .25em}.chapter .saying .word{display:inline;padding:0}.saying small{color:#975336}.vanish{opacity:0}
+.part-work .saying{background:none;box-shadow:none;text-align:center;overflow:visible;top:17%;padding:0;color:#fff;text-shadow:var(--shade)}.part-work .saying:after{display:none}
+#piece{display:block;height:48vh;max-width:100%;margin:auto}
+#fiber{position:absolute;width:100%;height:100%;pointer-events:none;inset:0}
+.needles{position:absolute;bottom:-4%;height:26%;width:48%;left:26%}
+.needles>*{position:absolute;width:38%;left:1%;bottom:-32%;transform-origin:40% 60%}
+.needles .prop:first-child{scale:-1 1}.needles .prop:nth-child(2){left:61%}
+.needles i:not(.prop){width:48%;height:.65vh;border-radius:50%;background:linear-gradient(#fff4c1,#c48840,#3a1420);bottom:29%;left:10%;transform:rotate(-23deg);box-shadow:1px 2px 2px #431a27}
+.needles i:last-child{left:43%;transform:rotate(23deg)}
+.loop>*{animation:leftKnit .86s ease-in-out}.loop>*:nth-child(even){animation-name:rightKnit}
+@keyframes leftKnit{45%{translate:5% -1.8vh;rotate:9deg}}
+@keyframes rightKnit{38%{translate:-17% -2.6vh;rotate:17deg}70%{translate:-8% 0;rotate:-12deg}}
+.finish{font-size:1.16em}.finish button+button{font-size:.75em}
+.listen-counter{right:5%;bottom:4%}.snipping{position:absolute;top:54%;left:42%;font-size:10vh;color:#452337;animation:snipNow 1.25s both}
+@keyframes snipNow{0%,100%{opacity:0;translate:-50% 0}45%{opacity:1;scale:1 .5;translate:0 0}}
+.passing{position:absolute;width:min(20vw,30vh);left:54%;bottom:31%;transform:translateX(-50%);animation:pass 1.55s both}.passing canvas{width:100%}.palms{position:absolute;width:95%;top:38%;left:28%;animation:release 2s both}
+@keyframes pass{from{translate:50% 160%;scale:1.5}}
+@keyframes release{70%{opacity:1}100%{translate:50% 95%;opacity:0}}
+.part-thanks .passing{animation:none}.part-thanks .palms{display:none}.shade{animation:showFace 2.5s both}
+@keyframes showFace{30%{opacity:1}100%{opacity:0}}
+.floor{height:35%;justify-content:space-around}.loose{width:23%}.floor i{width:17%}.swept svg{animation:stash 1.15s both}
+@keyframes stash{65%{translate:135% -75%;scale:.5}100%{translate:135% 50%;scale:.2;opacity:0}}
+@media(max-aspect-ratio:1/1){.chapter .guest,.hesitate,.depart{width:100vw;left:0;bottom:25%}.rpg{flex-direction:column;padding:1em}.rpg nav{width:100%}.chapter .book{inset:10% 3% 15%;grid-template-columns:1fr;overflow:auto}.chapter article{overflow:visible}.chapter article .guest{float:right;width:38%}.hud{font-size:12px}.chapter .wood{left:52%;width:44%}.plans{width:25%;font-size:12px}.plan canvas{display:none}.saying{width:70%;left:27%;max-height:50%;padding:.7em}.readout{width:74%;left:23%;font-size:12px}.palette2{width:28%;font-size:12px}.part-work .saying{width:45%}.needles{width:80%;left:10%}.spare{top:80%}.finish{font-size:15px}.chapter .page-actions{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.chapter *{animation-duration:.01s!important;transition:none!important}}
+
+#app.chapter{width:100%;height:100dvh;min-height:0;text-align:left}
+.chapter .book{inset:22% 17% 21% 19%;transform:rotate(-9deg);background:none;box-shadow:none;gap:13%;grid-template-columns:1.22fr 1fr}
+.chapter .book article{background:none;padding:3%;font-size:clamp(13px,1.23vw,25px);scrollbar-width:thin}
+.chapter .book article+article{margin-top:-5%;padding:4% 2%}
+.chapter article .guest{width:auto;height:62%;max-width:100%;margin:0 auto}
+.chapter article h2{margin:.1em 0}.chapter article p{margin:.4em 0}
+.part-night article .guest{height:40%}
+#game[data-scene=knit] #background{background:url(worktable.png) center/100% 100%}
+#game[data-scene=knit] .plate{visibility:hidden}
+@media(max-aspect-ratio:1/1){.chapter .book{transform:none;inset:10% 6% 15%;background:#eed5ae;grid-template-columns:1fr;gap:1%;padding:3%}.chapter .book article{font-size:15px}.chapter article .guest{width:38%;height:auto}.chapter .book article+article{margin:0}}
+
+.chapter .book article+article{margin:0 6% 10% 0;padding:5% 4%;scrollbar-color:#ac7249 transparent}
+.chapter .book article:first-child{padding:3% 7%}
+.chapter .book article p{line-height:1.4}
+.chapter .book article:first-child{text-align:center}
+.chapter .book dl{text-align:left}
+.chapter .book article:first-child .guest{height:54%}
+.chapter.part-night article:first-child .guest{height:32%}
+.chapter .saying{scrollbar-width:thin;scrollbar-color:#c69064 transparent}
+.chapter.part-board .saying{max-height:39vh;padding:.7em 1.2em;width:47%;left:26.5%}
+.chapter .saying .word{display:inline;white-space:normal}
+.chapter .needles{bottom:0}
+.chapter .needles i:not(.prop){bottom:49%;left:11%;transform:rotate(-17deg)}
+.chapter .needles i:last-child{left:42%;transform:rotate(17deg)}
+.chapter .needles .prop{bottom:-28%}
+.chapter .needles .prop:first-child{left:0}
+.chapter .needles .prop:nth-child(2){left:62%}
+.chapter .spare{left:80%;width:16%;top:75%}
+.chapter .woolbox{width:15%;left:4.5%}
+.chapter .saying button{white-space:normal}
+@media(max-aspect-ratio:1/1){.chapter.part-board .saying{width:70%;left:27%}.chapter .book article:first-child .guest{height:auto}.chapter .book article+article{margin:0}}
+
+.chapter.part-work .saying small{color:#482337;text-shadow:none;background:#ffe9c3;padding:.2em .6em;border-radius:.5em}
+.passing.scarf canvas{clip-path:polygon(3% 37%,94% 33%,99% 47%,94% 76%,8% 77%,0 68%);transform:rotate(6deg);filter:brightness(.85)}
+.passing.scarf{bottom:25%;left:55%;filter:drop-shadow(0 5px 4px #211528aa)}
+.chapter .needles{bottom:3%}
+.chapter .needles i:not(.prop){bottom:38%}
+.chapter .saying:not(.vanish){border-radius:1.2em}
+.chapter .spare{top:76%;left:80%;width:15%}
+.chapter .saying{overflow-y:auto}
+.chapter .saying .word{white-space:initial}
+.chapter .saying button{line-height:1.4}
+.chapter .hud{letter-spacing:.01em}
+.chapter .wood.turn small{visibility:hidden}
+
+.chapter .needles i:not(.prop){bottom:73%;height:.85vh;transform:rotate(-10deg)}
+.chapter .needles i:last-child{transform:rotate(10deg)}
+.chapter .snipping{top:56%;left:35%;width:12vw;transform:rotate(35deg);animation:takeSnips 1.25s both}
+.snipping i{position:absolute;width:100%;height:.82vh;border-radius:50%;background:linear-gradient(#fff9db,#806064);transform-origin:46% 50%;animation:blades 1.25s both}
+.snipping i:after{content:'';position:absolute;width:25%;aspect-ratio:1.6;border:4px ridge #d3914d;border-radius:100%;left:-14%;top:-2.8vh}
+.snipping i+i{scale:1 -1}
+@keyframes blades{0%,20%,93%{rotate:17deg}42%,59%{rotate:0deg}}
+@keyframes takeSnips{0%,100%{opacity:0;translate:-20% -3vh}32%,62%{opacity:1;translate:0 0}}
+.chapter .book article+article{font-size:clamp(12px,1.2vw,24px);padding:3% 4%;margin-bottom:13%}
+.chapter .book article+article p{line-height:1.32;margin:.33em 0}
+#game[data-scene=open].swing .door-moving{transform-origin:90% 45%;animation:openDoor .75s both}
+@keyframes openDoor{to{transform:perspective(1100px) rotateY(-50deg)}}
+.chapter .readout{font-size:.88em}
+.chapter .saying small{font-weight:500}
+@media(max-aspect-ratio:1/1){.chapter .book article+article{font-size:15px}.chapter .needles{height:22vw;bottom:11%}.chapter .needles i:not(.prop){bottom:65%}}
+
+#game.swing .door-gap{opacity:1} #game.admitting #stage,#game.admitting #art,#game.admitting #background{display:block;opacity:1;visibility:visible} #game.admitting #background{background:url(assets/backgrounds/door.webp) center/cover}

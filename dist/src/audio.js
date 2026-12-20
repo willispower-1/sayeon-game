@@ -24,7 +24,7 @@ function soundEnabled(enabled, gesture = false) {
     source.buffer = buffer;
     source.loop = true;
     rain = context.createGain();
-    rain.gain.value = 0.24;
+    rain.gain.value = 0;
     source.connect(rain).connect(master);
     source.start();
   }
@@ -34,17 +34,17 @@ function soundEnabled(enabled, gesture = false) {
 }
 
 function rainAtDoor(doorOpen) {
-  if (rain) rain.gain.setTargetAtTime(doorOpen ? 0.62 : 0.24, context.currentTime, 0.17);
+  if (rain) rain.gain.setTargetAtTime(doorOpen ? 0.62 : 0.24, context.currentTime, doorOpen ? 1.35 : .6);
 }
 
 function cue(kind) {
   if (!context || context.state !== "running") return;
   const now = context.currentTime;
-  if (kind === "bell") {
+  if (kind === "bell" || kind === "start") {
     for (const [frequency, volume, decay] of [[819, .12, .65], [1318, .045, .49], [2081, .023, .33]]) {
       const oscillator = context.createOscillator();
       const envelope = context.createGain();
-      oscillator.frequency.value = frequency;
+      oscillator.frequency.value = kind === "start" ? frequency / 2 : frequency;
       envelope.gain.setValueAtTime(volume, now);
       envelope.gain.exponentialRampToValueAtTime(.0001, now + decay);
       oscillator.connect(envelope).connect(master);
@@ -69,5 +69,20 @@ function cue(kind) {
   source.start(now);
 }
 
-Object.assign(lib, {soundEnabled, rainAtDoor, cue});
+
+let mode='',timer,index=0;
+function music(next){
+ if(!context||mode===next)return;
+ clearInterval(timer);mode=next;index=0;
+ if(!mode)return;
+ const work=mode==='work',notes=work?[146.83,220,293.66,349.23,329.63,220,174.61,196]:[130.81,196,246.94,293.66,220,196,164.81,146.83];
+ function play(){
+  const osc=context.createOscillator(),gain=context.createGain(),now=context.currentTime;
+  osc.frequency.value=notes[index++%notes.length];gain.gain.value=0;
+  gain.gain.linearRampToValueAtTime(.052,now+.48);gain.gain.exponentialRampToValueAtTime(.0001,now+4);
+  osc.connect(gain).connect(master);osc.start();osc.stop(now+4)
+ }
+ play();timer=setInterval(play,work?1420:1730)
+}
+Object.assign(lib, {music,soundEnabled, rainAtDoor, cue});
 })(window.Sayeon ||= {});

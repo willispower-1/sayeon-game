@@ -1,57 +1,43 @@
 const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
-const app={innerHTML:'',addEventListener(type,fn){this[type]=fn},insertAdjacentHTML(){}};
-const ctx=vm.createContext({console,localStorage:{getItem(){return null},setItem(){}},document:{getElementById(){return app},querySelector(){return null},querySelectorAll(){return []},addEventListener(){}},window:{},requestAnimationFrame(){return 1},cancelAnimationFrame(){},setTimeout(){},performance:{now(){return 0}},matchMedia(){return {matches:false}}});
+const noop=()=>{},mem=new Map();
+const app={classList:{add:noop,remove:noop,toggle:noop},dataset:{},addEventListener:noop,insertAdjacentHTML:noop};
+const pen=new Proxy({}, {get:()=>noop});
+const node={...app,style:{setProperty:noop},getContext:()=>pen,previousElementSibling:app,nextElementSibling:app};
+const ctx=vm.createContext({
+ document:{body:app,getElementById:()=>app,querySelector:()=>node,querySelectorAll:()=>[]},
+ window:{Sayeon:new Proxy({},{get:()=>noop}),addEventListener:noop},
+ localStorage:{getItem:k=>mem.get(k),setItem:(k,v)=>mem.set(k,v)},
+ AbortController,performance,Path2D:class{lineTo(){}},matchMedia:()=>({matches:true}),
+ setTimeout:f=>f(),cancelAnimationFrame:noop,requestAnimationFrame:noop
+});
 const run=s=>vm.runInContext(s,ctx);
-run(fs.readFileSync('dist/story.js','utf8')+'\n'+fs.readFileSync('dist/game.js','utf8'));
-const click=action=>app.click({target:{closest:()=>({dataset:{action}})}});
-const buttons={},events={};
-const gradient={addColorStop(){}};
-const words=new Set();const pen=new Proxy({fillText(text){words.add(text)}}, {get:(obj,k)=>obj[k]||(()=>gradient)});
-const street={style:{},getContext:()=>pen};
-Object.assign(ctx.window,{addEventListener(){},removeEventListener(){}});
-const signs=[],speech={style:{setProperty(){}},set textContent(v){words.add(v)}};
-street.parentElement={append(el){signs.push(el.textContent)}};
-ctx.document.createElement=()=>({style:{}});
-ctx.document.querySelector=q=>q==='#street'?street:q==='#speech'?speech:q==='#enterShop'?buttons:{};
-ctx.document.addEventListener=(k,f)=>events[k]=f;
-ctx.document.removeEventListener=k=>delete events[k];
-ctx.requestAnimationFrame=f=>{ctx.frame=f;return 1};
-click('start');
-assert.match(app.innerHTML,/출근길/);
-ctx.frame(0);
-events.keydown({code:'ArrowRight',preventDefault(){}});
-for(let n=1;n<=440;n++)ctx.frame(n*50);
-assert.equal(buttons.textContent,'문 열기 ↵');
-for(const line of ['어제도 여기서 기다렸어?','응. 첫차가 늦더라.','두부야, 또 빵집이야?','오늘도 냄새 맡고 왔네.'])assert.ok(words.has(line),line);
-assert.ok(signs.includes('絲緣')&&signs.includes('봄꽃집')&&signs.includes('달빛사진관'));
-buttons.onclick();
-for(let n=441;n<=474&&run('state.screen')==='arrival';n++)ctx.frame(n*50);
-assert.equal(run('state.screen'),'inside');
-assert.match(app.innerHTML,/영업 중/);
-ctx.document.querySelector=()=>null;
-ctx.requestAnimationFrame=()=>1;
-
-ctx.document.querySelector=q=>q==='.pixel-room'?street:null;
-ctx.requestAnimationFrame=f=>{ctx.frame=f;return 1};
-click('openShop');assert.equal(run('state.screen'),'entry');ctx.frame(1400);ctx.frame(3000);assert.equal(run("state.screen"),"tea");click("serve");ctx.document.querySelector=()=>null;
-assert.equal(run('state.step'),0);
-assert.match(app.innerHTML,/한으뜸 \(49세\)/);
-for(let i=0;i<10;i++){run('setBranch('+i+')');assert.doesNotMatch(app.innerHTML,/farewell|portrait mood/);assert.match(app.innerHTML,/class="lines"/)}
-const val=s=>JSON.parse(run('JSON.stringify('+s+')'));
-assert.equal(run('STORY.length'),10);assert.equal(run('STORY.filter(b=>b.yarn!==undefined).length'),6);
-assert.equal(run('STORY.every(b=>b.choices.some(c=>c[0].includes("침묵")))'),true);
-run('begin(); choose(1); next(); choose(0); next(); choose(3); next()');
-assert.equal(run('state.step'),3);assert.equal(run('state.phase'),'search');
-run('pickClue(0)');assert.equal(run('state.motion'),'retract');assert.equal(run('state.attempts'),1);
-run('pickClue(2); choose(0)');assert.equal(run('state.phase'),'tangled');
-run('cut()');assert.equal(run('state.lengths[0]'),60);assert.equal(run('state.scraps[0]'),40);
-run('next(); pickClue(1); choose(0); next(); pickClue(1); choose(2); next(); pickClue(2); choose(3); next(); pickClue(2); choose(0); next(); pickClue(1); choose(1); next()');
-assert.equal(run('state.screen'),'craft');assert.equal(run('total()'),560);
-run('pattern(4); stitch(true)');assert.equal(run('state.stitches.length'),26);assert.equal(run('rem()'),40);
-run('undo(); stitch(); gift(); choose(3); next()');assert.equal(run('state.ending'),'connected');assert.match(app.innerHTML,/farewell/);assert.match(app.innerHTML,/class="spoken"/);assert.equal(run('history.length'),1);click('blanket');assert.equal(run('state.screen'),'blanket');
-run('begin(); choose(1); next(); choose(0); next(); choose(3); next(); for(let i=3;i<9;i++){skipClue();choose(STORY[i].choices.findIndex(c=>c[2]==="good"));next()}');
-assert.equal(run('state.ending'),'missed');assert.match(app.innerHTML,/farewell/);assert.match(app.innerHTML,/class="spoken"/);
-run('begin(); choose(1); next(); choose(0); next(); choose(3); next(); for(let i=3;i<6;i++){pickClue(STORY[i].clue);choose(STORY[i].choices.findIndex(c=>c[2]==="bad"));cut();next()}');
-assert.equal(run('state.ending'),'broken');assert.match(app.innerHTML,/farewell/);assert.match(app.innerHTML,/class="spoken"/);
-for(let i=0;i<5;i++){run('state=fresh();state.screen="craft";state.lengths=[100,100,100,100,100,100];state.remaining=[...state.lengths];pattern('+i+');stitch(true)');assert.equal(run('state.stitches.length'),run('PATTERNS['+i+'].slots'));assert.equal(run('rem()'),600-run('PATTERNS['+i+'].cost'))}
-console.log('PASS: 10 branches; six clues; silence; retract; tangle/cut; all five patterns; connected, missed, broken endings.');
+run(['story','game'].map(n=>fs.readFileSync('dist/'+n+'.js','utf8')).join('\n'));
+run('animate=(ms,paint,done)=>{paint(1);done()}');
+const press=(action,i=0)=>run("act('"+action+"',"+i+")");
+const check=(expr,val)=>assert.equal(run(expr),val,expr);
+check('STORY.filter(b=>b.clue!==undefined).length',6);
+check('STORY.every(b=>b.choices.some(c=>c[0].includes("침묵")))',true);
+function open(){
+ press('start');check('state.screen','arrival');press('skip');press('flip');
+ check('state.screen','tea');assert.match(app.innerHTML,/\?\?세/);
+ press('drink',1);check('state.drink','루이보스차');
+ for(let i=0;i<3;i++){press('talkChoice');press('talkNext')}
+ check('state.screen','report');assert.match(app.innerHTML,/49세/);
+ press('box');press('board');check('state.phase','search');
+}
+open();
+for(const i of [0,1,3]){press('clue',i);check('state.phase','gray');press('cut')}
+check('state.screen','failure');check('state.income',0);check('state.score',60);
+press('bye');press('sweep');press('flip');press('skip');press('tomorrow');check('state.previous','failed');check('state.day',2);
+for(let p=0;p<5;p++){
+ open();press('plan',p);
+ for(let i=0;i<6;i++){
+  press('clue',run('STORY[state.step].clue'));
+  if(i===0){press('answer',2);check('state.phase','knot');press('cut');check('state.scraps',1)}
+  press('answer',run("STORY[state.step].choices.findIndex(c=>c[2]==='good')"));press('more')
+ }
+ check('state.screen','book');check('sum()',28);press('work');press('auto');check('state.stitches.length===pattern().slots',true);
+ press('undo');press('stitch');check('state.stitches.length+sum()',28);press('gift');check('state.screen','thanks');
+ press('bye');press('sweep');press('flip');check('state.screen','return');press('skip');check('state.screen','night');check('state.score',75);check('state.scraps',2)
+}
+console.log('Han Eutteum: failure, next day, five gifts and night record passed');
